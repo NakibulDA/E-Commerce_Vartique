@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vartique World Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday retail: a big-marketplace shopping layout, dense and scannable
+   IDEA a marketplace storefront: dark search header, deal strip, quad cards, filter rail, product detail with buy box
+   PICTURE the real studio product photos, large, in quad cards and a deals carousel
+   COLOUR charcoal header #131921, navy sub-bar #232f3e, page #eaeded, white cards, gold #c99a3c brand, yellow/orange buttons, red deal
+   TYPE Inter for everything, Cormorant Garamond only for the Vartique wordmark
+   LAYOUT laptop: header, sub-nav, hero band, 4 quad cards, deals scroller, filters + grid; phone: stacked, filters fold */
+:root{color-scheme:light dark;--page:light-dark(#eaeded,#0f1214);--card:light-dark(#ffffff,#1b1f23);--ink:light-dark(#0f1111,#e8eaed);--soft:light-dark(#565959,#a9b0b6);--line:light-dark(#d5d9d9,#30363c);--link:light-dark(#007185,#5fc4d6);--deal:#cc0c39;--gold:#c99a3c;--ph:light-dark(#f7f7f7,#24292e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 Inter,Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:700}
+:focus-visible{outline:3px solid #f0c14b;outline-offset:2px}
+.top{background:#131921;color:#fff;position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:700;color:#fff;padding:2px 6px;border:1px solid transparent;border-radius:3px;white-space:nowrap}
+.brand b{color:var(--gold)}
+.brand:hover,.hb:hover{border-color:#fff;text-decoration:none}
+.hb{color:#fff;border:1px solid transparent;border-radius:3px;padding:4px 8px;line-height:1.15;background:none;text-align:left}
+.hb small{display:block;color:#ccc;font-size:12px}
+.hb strong{font-size:14px}
+.search{flex:1 1 320px;display:flex;height:42px;border-radius:6px;overflow:hidden;min-width:220px}
+.search select{border:0;background:#e6e6e6;color:#0f1111;padding:0 8px;font-size:13px;max-width:130px}
+.search input{flex:1;border:0;padding:0 12px;font-size:16px;color:#0f1111;background:#fff}
+.search button{border:0;background:#febd69;width:48px;font-size:18px;color:#0f1111}
+.cartbtn{display:flex;align-items:flex-end;gap:4px;font-weight:700}
+.cartbtn .n{color:#f08804;font-size:18px;line-height:1}
+.sub{background:#232f3e;display:flex;gap:4px;padding:4px 10px;overflow-x:auto;white-space:nowrap}
+.sub button,.sub a{color:#fff;background:none;border:1px solid transparent;border-radius:3px;padding:6px 9px;font-size:14px;flex:none}
+.sub button:hover,.sub a:hover{border-color:#fff;text-decoration:none}
+.sub .hot{font-weight:700;color:#febd69}
+.wrap{max-width:1500px;margin:0 auto;padding:0 16px}
+.topdeals{margin-top:12px}
+.topdeals .dealcard{flex:0 0 180px}
+.hero{background:linear-gradient(180deg,#5c0c26 0%,#7d1235 55%,var(--page) 100%);color:#fff;padding:26px 0 120px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center}
+.hero h1{font-size:clamp(30px,4vw,46px);font-weight:800}
+.hero p{font-size:17px;color:#f3dfe5;margin:10px 0 16px;max-width:46ch}
+.hero .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hero .strip img{border-radius:8px;aspect-ratio:1;object-fit:cover;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn-y,.btn-o{border:0;border-radius:20px;min-height:40px;padding:0 18px;font-weight:600;color:#0f1111;display:inline-flex;align-items:center;justify-content:center}
+.btn-y{background:#ffd814}.btn-y:hover{background:#f7ca00}
+.btn-o{background:#ffa41c}.btn-o:hover{background:#fa8900}
+.quads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:-100px;position:relative}
+.quad{background:var(--card);padding:18px 20px 14px;display:flex;flex-direction:column}
+.quad h2{margin-bottom:12px}
+.quad .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;flex:1}
+.quad .g button{background:none;border:0;padding:0;text-align:left;color:var(--ink);font-size:12px}
+.quad .g img{aspect-ratio:1;object-fit:cover;background:var(--ph);margin-bottom:4px}
+.quad .more{margin-top:12px;font-size:13px;background:none;border:0;color:var(--link);text-align:left;padding:0}
+.panelx{background:var(--card);padding:18px 20px;margin-top:20px}
+.row{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 6px}
+.dealcard{flex:0 0 200px;scroll-snap-align:start;background:none;border:0;padding:0;text-align:left;color:var(--ink)}
+.dealcard img{aspect-ratio:1;object-fit:cover;background:var(--ph);border-radius:4px}
+.dl{display:flex;gap:6px;align-items:center;margin-top:8px}
+.badge{background:var(--deal);color:#fff;font-size:12px;font-weight:700;padding:3px 6px;border-radius:2px}
+.dtext{color:var(--deal);font-size:12px;font-weight:700}
+.rowhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.arrows{display:flex;gap:6px}
+.arrows button{width:40px;height:40px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.results{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.filters{background:var(--card);padding:16px;position:sticky;top:110px}
+.filters h3{font-size:14px;font-weight:700;margin:14px 0 6px}
+.filters h3:first-child{margin-top:0}
+.filters label{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:14px;cursor:pointer}
+.filters input{width:18px;height:18px;accent-color:#007185}
+.filters .clear{margin-top:12px;background:none;border:0;color:var(--link);padding:0}
+.reshead{background:var(--card);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.reshead select{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--ph);color:var(--ink);padding:0 10px;font-size:14px}
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.subtabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;min-height:36px}
+.subtabs button[aria-pressed=true]{background:#232f3e;color:#fff;border-color:#232f3e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);display:flex;flex-direction:column;border:1px solid transparent}
+.card:hover{border-color:var(--line)}
+.card .ph{background:var(--ph);aspect-ratio:1;border:0;padding:0;display:block;width:100%}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .b{padding:10px 12px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
+.title{color:var(--ink);font-size:15px;line-height:1.35;background:none;border:0;padding:0;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.title:hover{color:#c7511f}
+.brandl{font-size:12px;color:var(--soft)}
+.pr{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.pr .off{color:var(--deal);font-size:20px;font-weight:300}
+.amt{font-size:26px;font-weight:500;line-height:1;white-space:nowrap}
+.amt sup{font-size:13px;position:relative;top:-.15em;vertical-align:top}
+.list{font-size:12px;color:var(--soft);white-space:nowrap}
+.list s{white-space:nowrap}
+.ship{font-size:13px}
+.ship b{font-weight:700}
+.card .btn-y{margin-top:auto;align-self:flex-start;min-height:34px;font-size:13px}
+.empty{background:var(--card);padding:30px;text-align:center;color:var(--soft);grid-column:1/-1}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:20px}
+.info .panelx{margin:0}
+.info p{margin:6px 0;color:var(--soft)}
+.info table{width:100%;border-collapse:collapse;font-size:14px}
+.info td{padding:5px 0;border-bottom:1px solid var(--line)}
+.info td:last-child{text-align:right;white-space:nowrap}
+.info .today td{font-weight:700;color:var(--ink)}
+.open{color:#067d62;font-weight:700}.closed{color:var(--deal);font-weight:700}
+.btt{display:block;width:100%;background:#37475a;color:#fff;border:0;padding:15px;margin-top:30px;font-size:13px}
+.btt:hover{background:#485769}
+footer{background:#232f3e;color:#ddd;padding:34px 16px;font-size:14px}
+footer .cols{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px}
+footer h3{color:#fff;font-size:16px;margin-bottom:10px}
+footer a,footer button{color:#ddd;display:block;padding:3px 0;background:none;border:0;text-align:left;font-size:14px}
+footer .base{background:#131921;color:#ccc;text-align:center;padding:18px;font-size:12px}
+.modal{position:fixed;inset:0;z-index:45;display:none}
+.modal.on{display:block}
+.modal .shade{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.pdp{position:absolute;inset:4vh 4vw;background:var(--card);overflow:auto;border-radius:8px;padding:24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 270px;gap:28px;align-content:start}
+.pdp .x{position:absolute;right:12px;top:10px;z-index:2}
+.pdp{padding-top:56px}
+.gal{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-content:start}
+.thumbs{display:flex;flex-direction:column;gap:8px}
+.thumbs button{border:1px solid var(--line);border-radius:6px;padding:2px;background:var(--ph)}
+.thumbs button[aria-pressed=true]{border-color:#e77600;box-shadow:0 0 0 2px #f8d9b5}
+.mainimg{background:var(--ph);aspect-ratio:1}
+.mainimg img{width:100%;height:100%;object-fit:contain}
+.pdp h2{font-size:24px;font-weight:500;line-height:1.3}
+.pdp hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.pdp ul{padding-left:18px;margin:6px 0}
+.pdp li{margin:4px 0}
+.buy{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;align-self:start}
+.buy select{min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--ph);color:var(--ink);padding:0 8px;font-size:14px}
+.buy .btn-y,.buy .btn-o{width:100%}
+.buy small{color:var(--soft)}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+.drawer{position:fixed;inset:0;z-index:40;display:none}
+.drawer.on{display:block}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.panel{position:absolute;right:0;top:0;height:100%;width:min(440px,100%);background:var(--card);display:flex;flex-direction:column}
+.panel header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.panel h3{font-size:20px}
+.items{flex:1;overflow:auto;padding:10px 18px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .price{font-weight:700}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--ph);color:var(--ink)}
+.checkout{padding:14px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.checkout label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.checkout input{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--ph);color:var(--ink)}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opts label{flex-direction:row;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;flex:1;font-weight:500}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
+.warn{font-size:13px;color:var(--deal);margin:0}
+.note{font-size:13px;color:var(--soft)}
+.summary{background:var(--ph);border-radius:6px;padding:10px;font-size:13px;white-space:pre-wrap}
+.btn{border:0;border-radius:20px;min-height:40px;padding:0 18px;font-weight:600;background:#ffd814;color:#0f1111}
+.btn.ghost{background:var(--ph);color:var(--ink);border:1px solid var(--line)}
+.chatfab{position:fixed;right:16px;bottom:16px;z-index:30;min-height:50px;padding:0 20px;border-radius:999px;border:0;background:#febd69;color:#0f1111;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.chat{position:fixed;right:16px;bottom:78px;z-index:35;width:min(380px,calc(100% - 32px));height:min(540px,calc(100% - 110px));background:var(--card);border:1px solid var(--line);border-radius:12px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.chat.on{display:flex}
+.chat header{background:#232f3e;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.chat header .x{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:14px;white-space:pre-wrap}
+.m.bot{background:var(--ph);align-self:flex-start;border-bottom-left-radius:3px}
+.m.me{background:#232f3e;color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start;max-width:90%}
+.acts button{border:1px solid #c7a14a;background:#fff8e6;color:#0f1111;border-radius:999px;padding:6px 12px;font-size:13px;min-height:34px;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:13px;min-height:32px}
+.chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat input{flex:1;font:inherit;font-size:16px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--ph);color:var(--ink)}
+@media(max-width:1100px){.quads{grid-template-columns:repeat(2,minmax(0,1fr))}.pdp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.buy{grid-column:1/-1}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.results{grid-template-columns:minmax(0,1fr)}.filters{position:static}.pdp{grid-template-columns:minmax(0,1fr);inset:0;border-radius:0;padding:18px}.hb.hide-s{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.amt{font-size:22px}}
+@media(max-width:560px){.topdeals .arrows{display:none}.topdeals .dealcard{flex-basis:150px}.quads{grid-template-columns:minmax(0,1fr)}.search{order:5;flex-basis:100%}.hero{padding-bottom:110px}}
+@media(prefers-reduced-motion:no-preference){.card .ph img,.dealcard img{transition:transform .3s}.card:hover .ph img,.dealcard:hover img{transform:scale(1.04)}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="bar">
+  <a class="brand" href="#top" aria-label="Vartique World home">Vartique <b>World</b></a>
+  <a class="hb hide-s" href="#visit"><small>Pickup &amp; delivery</small><strong>Springfield, VA 22150</strong></a>
+  <form class="search" id="searchform" role="search">
+   <select id="brandSel" aria-label="Brand"><option value="">All brands</option></select>
+   <input id="q" type="search" placeholder="Search Vartique World" aria-label="Search products" autocomplete="off">
+   <button type="submit" aria-label="Search">&#128269;</button>
+  </form>
+  <a class="hb hide-s" href="#visit"><small id="status">Store hours</small><strong>Visit our store</strong></a>
+  <button class="hb hide-s" type="button" id="askTop"><small>Questions?</small><strong>Ask us anything</strong></button>
+  <button class="hb cartbtn" type="button" id="openCart" aria-label="Cart"><span class="n" id="count">0</span><strong>Cart</strong></button>
+ </div>
+ <nav class="sub" aria-label="Departments">
+  <button type="button" data-f="cat:perfume">&#9776; Perfumes</button>
+  <button type="button" class="hot" data-f="q:value perfumes">3 for $24 Perfumes</button>
+  <button type="button" class="hot" data-f="cat:souvenir">All Souvenirs</button>
+  <button type="button" class="hot" data-f="deals">Holiday Deals</button>
+  <button type="button" data-f="q:khamrah">Khamrah</button>
+  <button type="button" data-f="q:yara">Yara</button>
+  <button type="button" data-f="q:asad">Asad</button>
+  <button type="button" data-f="q:confession">Confession</button>
+  <button type="button" data-f="brand:Al Haramain">Al Haramain</button>
+  <button type="button" data-f="price:50">Premium $50+</button>
+  <a href="#visit">Store info</a>
+ </nav>
+</header>
+<div class="wrap">
+ <section class="panelx topdeals" aria-labelledby="dealsH">
+  <div class="rowhead"><h2 id="dealsH">Today's Best Deals <span class="dtext" style="font-size:14px;display:block;margin-top:4px">Holiday sale · 20% off original Dubai perfumes</span></h2><div class="arrows"><button type="button" id="prev" aria-label="Previous">&#8249;</button><button type="button" id="next" aria-label="Next">&#8250;</button></div></div>
+  <div class="row" id="deals"></div>
+ </section>
+</div>
+
+<section class="hero" id="top">
+ <div class="wrap">
+  <div>
+   <h1>Holiday Deals: 20% off original Dubai perfumes</h1>
+   <p>Long-lasting Lattafa, Al Haramain and more. Pick up today at Springfield Town Center, or get free local delivery on orders over $50.</p>
+   <button class="btn-y" type="button" data-f="deals">Shop today's deals</button>
+  </div>
+  <div class="strip" id="heroStrip"></div>
+ </div>
+</section>
+
+<main class="wrap">
+ <div class="quads" id="quads"></div>
+
+
+ <section class="results" id="shop">
+  <aside class="filters" aria-label="Filters">
+   <h3>Brand</h3><div id="fBrand"></div>
+   <h3>Price</h3>
+   <label><input type="radio" name="pr" value="" checked> Any price</label>
+   <label><input type="radio" name="pr" value="0-40"> Under $40</label>
+   <label><input type="radio" name="pr" value="40-50"> $40 to $50</label>
+   <label><input type="radio" name="pr" value="50-999"> $50 &amp; above</label>
+   <h3>Deals</h3>
+   <label><input type="checkbox" id="fDeal"> Holiday Deals</label>
+   <button type="button" class="clear" id="clear">Clear all filters</button>
+  </aside>
+  <div>
+   <div class="reshead"><span id="rescount">Results</span>
+    <label>Sort by <select id="sort"><option value="feat">Featured</option><option value="lo">Price: Low to High</option><option value="hi">Price: High to Low</option><option value="disc">Biggest savings</option></select></label></div>
+   <div class="subtabs" id="subtabs" hidden></div>
+   <div class="grid" id="grid"></div>
+  </div>
+ </section>
+
+ <section class="info" id="visit">
+  <div class="panelx"><h2>Visit the store</h2><p>Springfield Town Center, upper level, close to &amp;pizza (the former JCPenney side).</p><p id="todayHrs"></p><p><a href="https://www.google.com/maps/search/?api=1&query=Vartique+World+Springfield+Town+Center">Get directions</a></p></div>
+  <div class="panelx"><h2>Store hours</h2><table id="hours"></table></div>
+  <div class="panelx"><h2>Easy ways to shop</h2><p><b>Store pickup:</b> reserve online, collect the same day.</p><p><b>Free local delivery:</b> orders over $50 within 10 miles.</p><p><b>5-day exchange</b> in store. <b>Gift box</b> packing available.</p></div>
+ </section>
+</main>
+
+<button class="btt" type="button" id="btt">Back to top</button>
+<footer>
+ <div class="cols">
+  <div><h3>Get to know us</h3><a href="#visit">About Vartique World</a><a href="#visit">Store location</a><a href="https://www.facebook.com/vartiqueworld">Facebook</a><a href="https://www.instagram.com/vartique.world">Instagram</a></div>
+  <div><h3>Shop with us</h3><button type="button" data-f="deals">Holiday Deals</button><button type="button" data-f="brand:Lattafa">Lattafa</button><button type="button" data-f="brand:Al Haramain">Al Haramain</button><button type="button" data-f="cat:perfume">All perfumes</button><button type="button" data-f="cat:souvenir">Souvenirs &amp; Gifts</button></div>
+  <div><h3>Let us help you</h3><a href="#visit">Pickup &amp; free local delivery</a><a href="#visit">5-day exchange policy</a><button type="button" id="askFoot">Ask us anything</button></div>
+  <div><h3>Contact</h3><a href="tel:+12409929502">(240) 992-9502</a><a href="mailto:info@vartiqueworld.com">info@vartiqueworld.com</a><span>Springfield Town Center, VA</span></div>
+ </div>
+</footer>
+<div class="base">© Vartique World LLC · Springfield, VA</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+ <div class="shade" data-mclose></div>
+ <article class="pdp" role="dialog" aria-label="Product details" id="pdp"></article>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+ <div class="shade" data-close></div>
+ <aside class="panel" role="dialog" aria-label="Shopping cart">
+  <header><h3>Shopping Cart</h3><button class="x" type="button" data-close aria-label="Close">×</button></header>
+  <div class="items" id="items"></div>
+  <form class="checkout" id="checkout">
+   <div class="total" style="font-size:15px;font-weight:500"><span>Subtotal</span><span id="total">$0.00</span></div>
+   <div class="total" style="font-size:15px;font-weight:500"><span>Sales tax (6%)</span><span id="tax">$0.00</span></div>
+   <div class="total"><span>Total</span><span id="grand">$0.00</span></div>
+   <div class="opts" role="radiogroup" aria-label="How to get your order">
+    <label><input type="radio" name="how" value="Pickup" checked> Store pickup</label>
+    <label><input type="radio" name="how" value="Delivery"> Free local delivery</label>
+   </div>
+   <p class="warn" id="warn" hidden>Free local delivery is for orders over $50.</p>
+   <label>Name<input id="name" required autocomplete="name"></label>
+   <label>Phone<input id="phone" type="tel" required autocomplete="tel"></label>
+   <label id="addrWrap" hidden>Delivery address<input id="addr" autocomplete="street-address"></label>
+   <button class="btn" type="submit">Proceed to checkout</button>
+   <div id="done" hidden></div>
+  </form>
+ </aside>
+</div>
+
+<button class="chatfab" id="chatfab" type="button">Ask us anything</button>
+<section class="chat" id="chat" aria-label="Ask Vartique World">
+ <header><b>Ask Vartique World</b><button class="x" type="button" id="chatx" aria-label="Close chat">×</button></header>
+ <div class="msgs" id="msgs" aria-live="polite"></div>
+ <div class="chips" id="chips"></div>
+ <form id="chatform"><input id="chatin" placeholder="Type your question" aria-label="Your question" autocomplete="off"><button class="btn" type="submit">Send</button></form>
+</section>
+
+<script>
+{
+const CATS=[
+ {id:"jewelry",name:"Fashion Jewelry",c:"#7d1235"},
+ {id:"perfume",name:"Perfume",c:"#a2582b"},
+ {id:"handbag",name:"Handbags",c:"#4a2a5e"},
+ {id:"keychain",name:"Keychains",c:"#2f5d73"},
+ {id:"backpack",name:"Backpacks",c:"#3f4a2f"},
+ {id:"plush",name:"Plush Toys",c:"#b5577a"},
+ {id:"gift",name:"Gifts & Home Decor",c:"#9c3d54"},
+ {id:"mobile",name:"Mobile Accessories",c:"#24324f"}];
+const P=[
+ ["perfume", "Value Perfumes: Mix & Match, 3 for $24", 9.99, "", "img/value-shelf.jpg|img/value-shelf-2.jpg|img/value-shelf-3.jpg"],
+ ["perfume", "Greet Adventure (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Gentleman Sport (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Classic Pour Homme (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "CSC for Men (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Aqua Fresh (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Genius Gentleman (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Guest Man of Man (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Hunter Noir Absolu (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Code Black (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Savage (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Blue de Paris (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Maison de Paris (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Sean's Boutique (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Pocono Pour Homme (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Badguy (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "No. 1 Paris (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Invincible Gold (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Invincible Silver (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Secret Plus 33 (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "CSC for Women (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Vida Bella (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Sugar Candy (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Valentine Pink (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "White (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Sara Two (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "6pm Pink (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Red Dream (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Pink So Sexy (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Mon Glam Paris (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Sarah Chocolate (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "She Rouge (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Valentine Milano (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Catch (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Bright London (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Flower by Rose (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Gazal (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Ameerat Arabian (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "717 Black (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "717 NYC Men (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Ocean Blue (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Cool Ocean (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "One Billionaire (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "GK No. 1 (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Aqua Prive (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "777 Aqua (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Genius (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Player Noir (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Golf Black (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Golf Blue (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Golf Red (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "6pm Ebony (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "6pm Royal (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "6pm Elixir (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Dark Black (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Ameerat Arabian Noir (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "HaVVas (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "The Secret Club Intense (for men) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Red Love (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Kiara (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Jasmin (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Cherie (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Ensemble (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Sara (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Lucky Bamboo (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Miss Paris (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "London Fantasy (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Very Seduction (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Floral Blossom (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Beautiful Lady (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Victory (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Love (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Sexy Lady (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Euphemia (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "My Wish (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["perfume", "Amour de la Vida Ciao (for women) · Value Perfume", 9.99, "", "img/value-shelf.jpg"],
+ ["souvenir", "Virginia Is for Lovers Magnet, Silver Heart", 6.99, "", "img/mag-va-lovers-silver.jpg"],
+ ["souvenir", "Virginia Is for Lovers Magnet, Black", 6.99, "", "img/mag-va-lovers-black.jpg"],
+ ["souvenir", "Virginia Old Dominion State Map Magnet", 6.99, "", "img/mag-va-old-dominion.jpg"],
+ ["souvenir", "Virginia State Map Magnet", 6.99, "", "img/mag-va-map.jpg"],
+ ["souvenir", "Washington D.C. Cherry Blossom Magnet", 6.99, "", "img/mag-dc-cherry.jpg"],
+ ["souvenir", "Washington D.C. Monuments Skyline Magnet", 6.99, "", "img/mag-dc-skyline.jpg"],
+ ["souvenir", "Washington D.C. Guitar Bottle Opener Magnet", 6.99, "", "img/dc-guitar-opener.jpg"],
+ ["souvenir", "Washington D.C. Wine Bottle Magnet", 6.99, "", "img/dc-bottle-opener.jpg"],
+ ["souvenir", "Washington D.C. Glitter Letters Magnet", 6.99, "", "img/mag-dc-glitter.jpg"],
+ ["souvenir", "Washington D.C. Monuments Panorama Magnet", 6.99, "", "img/mag-dc-panorama.jpg"],
+ ["souvenir", "USA Flag Souvenir Magnet", 6.99, "", "img/mag-us-flag.jpg"],
+ ["perfume", "Lattafa Khamrah Waha, 100 ml", 69.99, "", "img/khamrah-waha-1.jpg|img/khamrah-waha-2.jpg"],
+ ["perfume", "Lattafa Khamrah, 100 ml", 54.99, "", "img/khamrah.jpg"],
+ ["perfume", "Lattafa Khamrah Dukhan, 100 ml", 54.99, "", "img/khamrah-dukhan.jpg"],
+ ["perfume", "Lattafa Her Confession, 100 ml", 59.99, "", "img/her-confession.jpg"],
+ ["perfume", "Lattafa His Confession, 100 ml", 59.99, "", "img/his-confession.jpg"],
+ ["perfume", "Al Haramain Amber Oud Rouge", 59.99, "", "img/amber-oud-rouge.jpg"],
+ ["perfume", "Lattafa Khamrah Mira, 100 ml", 69.99, "", "img/khamrah-mira.jpg"],
+ ["perfume", "Lattafa Yara Elixir, 100 ml", 59.99, "", "img/yara-elixir.jpg"],
+ ["perfume", "Lattafa Yara Pink, 100 ml", 44.99, "", "img/yara-pink.jpg"],
+ ["perfume", "Lattafa Yara Moi, 100 ml", 44.99, "", "img/yara-moi.jpg"],
+ ["perfume", "Lattafa Eclaire, 100 ml", 59.99, "", "img/eclaire.jpg"],
+ ["perfume", "Lattafa Angham, 100 ml", 59.99, "", "img/angham.jpg"],
+ ["perfume", "Lattafa Fakhar Black, 100 ml", 44.99, "", "img/fakhar-black.jpg"],
+ ["perfume", "Lattafa Fakhar Rose, 100 ml", 44.99, "", "img/fakhar-rose.jpg"],
+ ["perfume", "Lattafa Fakhar Gold, 100 ml", 44.99, "", "img/fakhar-gold.jpg"],
+ ["perfume", "Lattafa Fakhar Silver, 100 ml", 44.99, "", "img/fakhar-silver-box.jpg"],
+ ["perfume", "Lattafa Sakeena, 100 ml", 54.99, "", "img/sakeena.jpg"],
+ ["perfume", "Lattafa Badee Al Oud Honor & Glory, 100 ml", 44.99, "", "img/badee-al-oud.jpg"],
+ ["perfume", "Maison Alhambra Avant, 100 ml", 44.99, "", "img/avant.jpg"],
+ ["perfume", "Al Qannas, 100 ml", 44.99, "", "img/al-qannas.jpg"],
+ ["perfume", "Lattafa Badee Al Oud Amethyst, 100 ml", 44.99, "", "img/amethyst.jpg"],
+ ["perfume", "Mystique Intense, 100 ml", 44.99, "", "img/mystique-intense.jpg"],
+ ["perfume", "Maison Alhambra Delilah Pour Femme, 100 ml", 44.99, "", "img/delilah.jpg"],
+ ["perfume", "Oud Al Khalifah, 100 ml", 44.99, "", "img/oud-al-khalifah.jpg"],
+ ["perfume", "Lattafa Asad Elixir, 100 ml", 59.99, "", "img/asad-elixir.jpg"],
+ ["perfume", "Lattafa Asad, 100 ml", 44.99, "", "img/asad.jpg"],
+ ["perfume", "Lattafa Asad Bourbon, 100 ml", 44.99, "", "img/asad-bourbon.jpg"],
+ ["perfume", "Oud Khaleeji Aswad, 100 ml", 44.99, "", "img/aswad.jpg"],
+ ["perfume", "Oud Khaleeji Awsad Zanzibar, 100 ml", 44.99, "", "img/awsad-zanzibar.jpg"],
+ ["perfume", "Lattafa Hayaati Gold Elixir, 100 ml", 44.99, "", "img/hayaati-gold-elixir.jpg"],
+ ["perfume", "Lattafa Hayaati Al Maleky, 100 ml", 44.99, "", "img/hayaati-al-maleky.jpg"],
+ ["perfume", "Hayaati Black & Silver, 100 ml", 44.99, "", "img/hayaati-black.jpg"],
+ ["perfume", "Khadlaj Hareem Al Sultan, 75 ml", 44.99, "", "img/hareem-al-sultan.jpg"],
+ ["perfume", "Khadlaj Hareem Al Sultan Concentrated Oil, 35 ml", 44.99, "", "img/hareem-oil.jpg"],
+ ["perfume", "Rasasi Hawas for Him, 100 ml", 44.99, "", "img/hawas.jpg"],
+ ["perfume", "Afnan 9pm, 150 ml", 64.99, "", "img/9pm.jpg"],
+ ["perfume", "Armaf Odyssey Homme, 100 ml", 59.99, "", "img/odyssey-homme.jpg"],
+ ["perfume", "Armaf Odyssey Dubai Chocolat, 100 ml", 59.99, "", "img/odyssey-dubai-chocolat.jpg"],
+ ["perfume", "Armaf Odyssey Mega, 100 ml", 59.99, "", "img/odyssey-mega.jpg"],
+ ["perfume", "Armaf Odyssey Mandarin Sky, 100 ml", 59.99, "", "img/odyssey-mandarin-sky.jpg"],
+ ["perfume", "Oud Al Andalusi, 100 ml", 44.99, "", "img/oud-al-andalusi.jpg"],
+ ["perfume", "Marwa Amber Oud Rouge, 100 ml", 44.99, "", "img/marwa-amber-oud-rouge.jpg"],
+ ["perfume", "Armaf Club de Nuit Milestone, 105 ml", 64.99, "", "img/cdn-milestone.jpg"],
+ ["perfume", "Armaf Delights Yum Yum, 100 ml", 44.99, "", "img/yum-yum.jpg"],
+ ["perfume", "Best Girl Rouge, 80 ml", 44.99, "", "img/best-girl-rouge.jpg"],
+ ["perfume", "Best Girl Absolu, 80 ml", 44.99, "", "img/best-girl-absolu.jpg"],
+ ["perfume", "Lattafa Emaan, 100 ml", 54.99, "", "img/emaan.jpg"],
+ ["perfume", "Maison Alhambra Alpine Homme Sport, 100 ml", 44.99, "", "img/alpine.jpg"],
+ ["perfume", "Mahabub Sultan, 100 ml", 44.99, "", "img/sultan.jpg"],
+ ["perfume", "Calvin Klein Escape for Men Eau de Toilette, 100 ml", 59.99, "", "img/escape.jpg"],
+ ["perfume", "Tiamo for Men Eau de Toilette, 100 ml", 44.99, "", "img/tiamo-men.jpg"],
+ ["perfume", "Tiamo for Women, 100 ml", 44.99, "", "img/tiamo-women.jpg"],
+ ["perfume", "Mahabub Zaharat Al Oud, 80 ml", 44.99, "", "img/zaharat-al-oud.jpg"],
+ ["perfume", "Victoria London Miss Victoria, 100 ml", 44.99, "", "img/miss-victoria.jpg"],
+ ["perfume", "Lattafa Ramz Gold, 100 ml", 25.99, "", "img/ramz-gold.jpg"],
+ ["perfume", "Lattafa Ramz Silver, 100 ml", 39.99, "", "img/ramz-silver.jpg"],
+ ["perfume", "Ard Al Zaafaran Shams Al Emarat Khususi Pink Blush, 100 ml", 44.99, "", "img/shams-al-emarat.jpg"],
+ ["perfume", "Armaf Club de Nuit Intense Man Eau de Toilette, 105 ml", 44.99, "", "img/cdn-intense-man.jpg"],
+ ["perfume", "Mahabub Musk Al Oud Aswad, 80 ml", 44.99, "", "img/musk-al-oud-aswad.jpg"],
+ ["perfume", "Millionaire Shaheen Black, 100 ml", 44.99, "", "img/shaheen-black.jpg"],
+ ["perfume", "Nafisa Concentrated Perfume Oil", 44.99, "", "img/nafisa.jpg"],
+ ["perfume", "Victoria London Delice, 100 ml", 44.99, "", "img/delice.jpg"],
+ ["perfume", "Ted Lapidus Rumba Eau de Toilette, 100 ml", 44.99, "", "img/rumba.jpg"],
+ ["perfume", "Oud Khaleeji Pink Pearl, 100 ml", 44.99, "", "img/pink-pearl.jpg"],
+ ["perfume", "Oud Khaleeji Pure Elegance Gold, 100 ml", 44.99, "", "img/pure-elegance-gold.jpg"],
+ ["perfume", "Cuba Gold Eau de Toilette, 100 ml", 24.99, "", "img/cuba-gold.jpg"],
+ ["perfume", "Lattafa Yara Candy, 100 ml", 44.99, "", "img/yara-candy.jpg"],
+ ["perfume", "Lattafa Yara Tous, 100 ml", 44.99, "", "img/yara-tous.jpg"],
+ ["perfume", "Asad Black, 100 ml", 44.99, "", "img/asad-black.jpg"],
+ ["perfume", "Asad Brown, 100 ml", 44.99, "", "img/asad-brown.jpg"],
+ ["perfume", "Lattafa Asad Zanzibar, 100 ml", 44.99, "", "img/asad-zanzibar.jpg"],
+ ["perfume", "Barakkat Rouge 540 Extrait, 100 ml", 44.99, "", "img/barakkat-red.jpg"],
+ ["perfume", "Barakkat Rouge 540, 100 ml", 44.99, "", "img/barakkat-white.jpg"],
+ ["perfume", "Arabian Night, 100 ml", 44.99, "", "img/arabian-night.jpg"],
+ ["perfume", "Lattafa Hayaati, 100 ml", 44.99, "", "img/lattafa-hayaati.jpg"],
+ ["perfume", "Oud Al Hind, 100 ml", 44.99, "", "img/oud-al-hind.jpg"]
+].map((p,i)=>({id:i,cat:p[0],name:p[1],price:p[2],tag:p[3],img:p[4]||"",was:p[5]||0})).sort((a,b)=>(b.img?1:0)-(a.img?1:0));
+const SALE=0.20;
+const DUBAI=/yara|asad|barakkat|arabian night|hayaati|oud al hind|khamrah|confession|haramain|eclaire|angham|fakhar|sakeena|badee|alhambra|qannas|amethyst|mystique|delilah|khalifah|aswad|awsad|hareem|hawas|9pm|khadlaj|afnan|rasasi|armaf|elegance|andalusi|marwa|emaan|mahabub|ramz|zaafaran|shaheen|nafisa|victoria london|pink pearl/i;
+P.forEach((p,i)=>{p.id=i;p.dubai=p.cat==="perfume"&&DUBAI.test(p.name)&&!/freshener/i.test(p.name);if(p.dubai){p.was=p.price;p.price=Math.round(p.price*(1-SALE)*100)/100;p.tag="20% off"}});
+const HOURS=[["Sunday","11:00 AM","7:00 PM",11,19],["Monday","10:00 AM","9:00 PM",10,21],["Tuesday","10:00 AM","9:00 PM",10,21],["Wednesday","10:00 AM","9:00 PM",10,21],["Thursday","10:00 AM","9:00 PM",10,21],["Friday","10:00 AM","9:00 PM",10,21],["Saturday","10:00 AM","9:00 PM",10,21]];
+const PHONE="(240) 992-9502",EMAIL="info@vartiqueworld.com";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+n.toFixed(2);
+const catOf=id=>CATS.find(c=>c.id===id);
+let cur="all",cart={};
+
+/* hours + status */
+function nowNY(){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"long",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());const g=t=>f.find(p=>p.type===t).value;return{day:g("weekday"),h:(+g("hour")%24)+(+g("minute"))/60}}
+function status(){const n=nowNY(),i=HOURS.findIndex(d=>d[0]===n.day),d=HOURS[i];const open=n.h>=d[3]&&n.h<d[4];
+ $("#status").innerHTML=open?`<span class="open">Open now</span>`:`<span class="closed">Closed now</span>`;
+ $("#todayHrs").textContent=open?`Until ${d[2]} today · upper level`:(n.h<d[3]?`Opens ${d[1]} today`:`Opens ${HOURS[(i+1)%7][1]} ${HOURS[(i+1)%7][0]}`);
+ $("#hours").innerHTML=HOURS.map((h,j)=>`<tr class="${j===i?"today":""}"><td>${h[0]}${j===i?" (today)":""}</td><td>${h[1]} – ${h[2]}</td></tr>`).join("");
+ return{open,d,n}}
+status();setInterval(status,60000);
+
+/* shop */
+const imgs=p=>p.img?p.img.split("|"):[];
+const brandOf=p=>/^lattafa/i.test(p.name)?"Lattafa":/^al haramain/i.test(p.name)?"Al Haramain":/^maison alhambra/i.test(p.name)?"Maison Alhambra":/^cuba/i.test(p.name)?"Cuba":/^oud khaleeji/i.test(p.name)?"Oud Khaleeji":/^khadlaj/i.test(p.name)?"Khadlaj":/^rasasi/i.test(p.name)?"Rasasi":/^afnan/i.test(p.name)?"Afnan":/^armaf/i.test(p.name)?"Armaf":/^marwa/i.test(p.name)?"Marwa":/^best girl/i.test(p.name)?"Best Girl":/^mahabub/i.test(p.name)?"Mahabub":/^victoria london/i.test(p.name)?"Victoria London":/^calvin klein/i.test(p.name)?"Calvin Klein":/^ted lapidus/i.test(p.name)?"Ted Lapidus":/^tiamo/i.test(p.name)?"Tiamo":/^millionaire/i.test(p.name)?"Millionaire":/^ard al zaafaran/i.test(p.name)?"Ard Al Zaafaran":/^(asad black|asad brown|yara white)/i.test(p.name)?"Ayelet":"Other Dubai brands";
+const clean=n=>n.replace(/^Lattafa |^Al Haramain |^Maison Alhambra |^Oud Khaleeji |^Khadlaj |^Rasasi |^Afnan |^Armaf /,"");
+P.forEach(p=>{p.val=/Value Perfume/.test(p.name);p.valMain=/^Value Perfumes: Mix/.test(p.name);p.hide=p.val&&!p.valMain;p.short=p.name.replace(" · Value Perfume","");if(p.val){p.brand="Value Perfumes";return}p.brand=p.cat==="souvenir"?(/virginia/i.test(p.name)?"Virginia Souvenirs":/washington/i.test(p.name)?"Washington D.C. Souvenirs":"USA Souvenirs"):brandOf(p);p.mag=p.cat==="souvenir"&&/magnet/i.test(p.name)});
+const VAL=P.filter(p=>p.hide).sort((a,b)=>(/for men/.test(b.name)-/for men/.test(a.name))||a.short.localeCompare(b.short));
+const BRANDS=[...new Set(P.filter(p=>p.cat!=="souvenir").map(p=>p.brand))].sort((a,b)=>a==="Other Dubai brands"?1:b==="Other Dubai brands"?-1:a.localeCompare(b));
+const F={q:"",brands:new Set(),pr:"",deal:false,sort:"feat",cat:"",subSel:""};
+const SUBS=[["","All souvenirs"],["va","Virginia"],["dc","Washington D.C."],["usa","USA"],["mag","Magnets"],["gift","Gifts & Décor"]];
+const subOk=(p,k=F.subSel)=>!k||(k==="va"?p.brand==="Virginia Souvenirs":k==="dc"?p.brand==="Washington D.C. Souvenirs":k==="usa"?p.brand==="USA Souvenirs":k==="mag"?p.mag:!p.mag);
+const amt=n=>{const [d,c]=n.toFixed(2).split(".");return`<span class="amt"><sup>$</sup>${d}<sup>${c}</sup></span>`};
+const pct=p=>p.was?Math.round((1-p.price/p.was)*100):0;
+function priceBlock(p){return`<div class="pr">${p.was?`<span class="off">-${pct(p)}%</span>`:""}${amt(p.price)}</div>${p.was?`<div class="list">List: <s>${money(p.was)}</s></div>`:""}`}
+function cardHTML(p){const im=imgs(p)[0];return`<article class="card"><button class="ph" type="button" data-open="${p.id}" aria-label="${esc(p.name)}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:""}</button><div class="b">${p.valMain?`<div class="dl"><span class="badge" style="background:#b12704">1 for $9.99 · 2 for $18 · 3 for $24</span></div>`:""}${p.mag?`<div class="dl"><span class="badge" style="background:#067d62">1 for $6.99 · Buy 5, Get 1 Free</span></div>`:""}${p.was?`<div class="dl"><span class="badge">-${pct(p)}%</span><span class="dtext">Holiday Deal</span></div>`:""}<button class="title" type="button" data-open="${p.id}">${esc(p.name)}</button><span class="brandl">by ${esc(p.brand)}</span>${priceBlock(p)}<span class="ship"><b>FREE</b> local delivery on orders over $50</span><span class="ship">Or pick up today at Springfield Town Center</span><button class="btn-y" type="button" data-add="${p.id}">Add to cart</button></div></article>`}
+function list(){const q=F.q.trim().toLowerCase();let L=P.filter(p=>!p.hide&&(!F.cat||p.cat===F.cat)&&(F.cat!=="souvenir"||subOk(p))&&(!q||(p.name+" "+p.brand).toLowerCase().includes(q))&&(!F.brands.size||F.brands.has(p.brand))&&(!F.deal||p.was));
+ if(F.pr){const [a,b]=F.pr.split("-").map(Number);L=L.filter(p=>p.price>=a&&p.price<b)}
+ if(F.sort==="feat")L.sort((a,b)=>((a.cat==="souvenir")-(b.cat==="souvenir"))||((b.dubai?1:0)-(a.dubai?1:0))||a.price-b.price);else if(F.sort==="lo")L.sort((a,b)=>a.price-b.price);else if(F.sort==="hi")L.sort((a,b)=>b.price-a.price);else if(F.sort==="disc")L.sort((a,b)=>(b.was-b.price)-(a.was-a.price));
+ return L}
+function render(){document.querySelectorAll("[name=fsub]").forEach(r=>r.checked=F.cat==="souvenir"&&r.value===F.subSel);const L=list();const st=$("#subtabs");st.hidden=F.cat!=="souvenir";if(F.cat==="souvenir")st.innerHTML=SUBS.filter(([k])=>!k||P.some(p=>p.cat==="souvenir"&&subOk(p,k))).map(([k,t])=>`<button type="button" data-sub="${k}">${t}</button>`).join("");st.querySelectorAll("[data-sub]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sub===F.subSel));
+ $("#rescount").innerHTML=`<b>${L.length}</b> result${L.length===1?"":"s"}${F.q?` for <b style="color:#c7511f">"${esc(F.q)}"</b>`:""}`;
+ $("#grid").innerHTML=L.length?L.map(cardHTML).join(""):`<p class="empty">No results. Try another perfume name, clear the filters, or ask us in the chat.</p>`;
+ document.querySelectorAll("#fBrand input").forEach(i=>i.checked=F.brands.has(i.value));$("#fDeal").checked=F.deal;
+ document.querySelectorAll("[name=pr]").forEach(r=>r.checked=r.value===F.pr);$("#q").value=F.q;$("#brandSel").value=F.cat?"cat:"+F.cat:""}
+$("#brandSel").innerHTML=`<option value="">All brands</option><option value="cat:perfume">Perfumes</option><option value="cat:souvenir">Souvenirs</option>`;
+$("#brandSel").addEventListener("change",e=>{F.q="";$("#q").value="";F.brands.clear();F.pr="";F.deal=false;F.subSel="";F.cat=e.target.value?e.target.value.slice(4):"";render();$("#shop").scrollIntoView()});
+$("#fBrand").innerHTML=BRANDS.map(b=>`<label><input type="checkbox" value="${esc(b)}"> ${esc(b)} <span class="brandl">(${P.filter(p=>p.brand===b).length})</span></label>`).join("")+`<h3 style="margin-top:14px">Souvenirs</h3>${SUBS.map(([k,t])=>`<label style="${k?"padding-left:18px":"font-weight:600"}"><input type="radio" name="fsub" value="${k}"> ${t}</label>`).join("")}`;
+$("#fBrand").addEventListener("change",e=>{if(e.target.name!=="fsub")return;e.stopPropagation();F.q="";F.brands.clear();F.cat="souvenir";F.subSel=e.target.value;render()},true);
+$("#fBrand").addEventListener("change",e=>{const v=e.target.value;e.target.checked?F.brands.add(v):F.brands.delete(v);render()});
+$("#fDeal").addEventListener("change",e=>{F.deal=e.target.checked;render()});
+document.querySelectorAll("[name=pr]").forEach(r=>r.addEventListener("change",()=>{F.pr=r.value;render()}));
+$("#sort").addEventListener("change",e=>{F.sort=e.target.value;render()});
+$("#clear").addEventListener("click",()=>{F.q="";F.brands.clear();F.pr="";F.deal=false;F.cat="";render()});
+$("#searchform").addEventListener("submit",e=>{e.preventDefault();F.q=$("#q").value;const b=$("#brandSel").value;F.brands.clear();F.subSel="";F.cat=b?b.slice(4):"";render();$("#shop").scrollIntoView()});
+function applyF(f){F.q="";F.brands.clear();F.pr="";F.deal=false;F.cat="";F.subSel="";
+ if(f.startsWith("cat:"))F.cat=f.slice(4);else if(f==="deals")F.deal=true;else if(f.startsWith("q:"))F.q=f.slice(2);else if(f.startsWith("brand:"))F.brands.add(f.slice(6));else if(f.startsWith("price:"))F.pr=f.slice(6)+"-999";
+ render();$("#shop").scrollIntoView()}
+document.addEventListener("click",e=>{const sb=e.target.closest("[data-sub]");if(sb){F.subSel=sb.dataset.sub;render();return}const b=e.target.closest("[data-f]");if(b)applyF(b.dataset.f)});
+/* hero + quads + deals */
+const pick=re=>P.filter(p=>!p.val&&re.test(p.name)&&imgs(p).length);
+$("#heroStrip").innerHTML=pick(/her confession|khamrah, 100|yara elixir/i).slice(0,3).map(p=>`<button type="button" data-open="${p.id}" style="border:0;padding:0;background:none"><img src="${esc(imgs(p)[0])}" alt="${esc(p.name)}"></button>`).join("");
+const QUADS=[["The Khamrah collection",/khamrah/i,"q:khamrah"],["Yara picks for her",/yara/i,"q:yara"],["Bold scents for him",/asad|his confession|arabian/i,"q:asad"],["Virginia & D.C. souvenirs · Buy 5, Get 1 Free",/magnet/i,"cat:souvenir"]];
+$("#quads").innerHTML=QUADS.map(([t,re,f])=>`<div class="quad"><h2>${esc(t)}</h2><div class="g">${pick(re).slice(0,4).map(p=>`<button type="button" data-open="${p.id}"><img src="${esc(imgs(p)[0])}" alt="" loading="lazy">${esc(clean(p.name).replace(/, \d+ ml$/,""))}</button>`).join("")}</div><button class="more" type="button" data-f="${f}">Shop now</button></div>`).join("");
+$("#deals").innerHTML=P.filter(p=>p.was).sort((a,b)=>a.price-b.price).map(p=>`<button class="dealcard" type="button" data-open="${p.id}"><img src="${esc(imgs(p)[0]||"")}" alt="" loading="lazy"><div class="dl"><span class="badge">${pct(p)}% off</span><span class="dtext">Holiday Deal</span></div><div style="margin-top:4px">${esc(clean(p.name))}</div><div style="margin-top:2px"><b style="font-size:17px">${money(p.price)}</b> <s class="list">${money(p.was)}</s></div></button>`).join("");
+$("#prev").addEventListener("click",()=>$("#deals").scrollBy({left:-$("#deals").clientWidth*.8,behavior:"smooth"}));
+$("#next").addEventListener("click",()=>$("#deals").scrollBy({left:$("#deals").clientWidth*.8,behavior:"smooth"}));
+$("#btt").addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+/* product detail */
+const md=$("#modal");
+function openP(id){const p=P[id],ims=imgs(p);
+ $("#pdp").innerHTML=`<button class="x" type="button" data-mclose aria-label="Close">×</button>
+ <div class="gal"><div class="thumbs">${ims.map((s,i)=>`<button type="button" data-th="${esc(s)}" aria-pressed="${i===0}"><img src="${esc(s)}" alt=""></button>`).join("")}</div><div class="mainimg"><img id="mainimg" src="${esc(ims[0]||"")}" alt="${esc(p.name)}"></div></div>
+ <div><h2>${esc(p.name)}</h2><button class="title" type="button" data-f="brand:${esc(p.brand)}" style="color:var(--link);font-size:14px">Visit the ${esc(p.brand)} collection</button><hr>
+ ${p.was?`<div class="dl"><span class="badge">Holiday Deal</span></div>`:""}${priceBlock(p)}<hr>
+ <h3 style="font-size:16px">About this item</h3><ul>${p.dubai?"<li>100% original Dubai perfume, guaranteed by Vartique World</li><li>Long-lasting fragrance</li>":""}${(()=>{const m=p.name.match(/(\d+) ml/);if(!m)return"";const ml=+m[1],oz=(ml*0.0338).toFixed(1);return/oil/i.test(p.name)?`<li>Concentrated perfume oil, ${ml} ml (${oz} fl oz)</li>`:/toilette/i.test(p.name)?`<li>Eau de toilette, ${ml} ml (${oz} fl oz)</li>`:`<li>Eau de parfum, ${ml} ml (${oz} fl oz)</li>`})()}<li>Gift box packing available, ready to give</li><li>5-day in-store exchange</li><li>Questions? Ask our store manager: ${PHONE}</li></ul></div>
+ <div class="buy">${amt(p.price)}${p.was?`<small>List: <s>${money(p.was)}</s> · You save ${money(p.was-p.price)} (${pct(p)}%)</small>`:""}
+ <span class="ship"><b>FREE</b> local delivery on orders over $50, within 10 miles</span><span class="ship">Or pick up today at Springfield Town Center</span>
+ ${p.valMain?`<b>Pick up to 3 scents (same or different)</b>${[1,2,3].map(i=>`<label>Scent ${i} <select class="vsel"><option value="">${i===1?"Choose a scent":"None"}</option>${VAL.map(v=>`<option value="${v.id}">${esc(v.short)}</option>`).join("")}</select></label>`).join("")}<b id="vprice" style="font-size:18px">Select scents</b><small>1 for $9.99 · 2 for $18 · 3 for $24. Want more? Add another set after this one.</small>`:""}
+ <label${p.valMain?" hidden":""}>Quantity <select id="qty">${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("")}</select></label>
+ <button class="btn-y" type="button" id="pAdd">Add to cart</button><button class="btn-o" type="button" id="pBuy">Buy now</button>
+ <small>Sold by Vartique World · Springfield, VA</small><button class="title" type="button" id="pAsk" style="color:var(--link);font-size:13px">Have a question? Ask us anything</button></div>`;
+ md.classList.add("on");md.setAttribute("aria-hidden","false");
+ const vs=()=>[...md.querySelectorAll(".vsel")].map(x=>x.value).filter(Boolean);
+ if(p.valMain){const up=()=>{const n=vs().length;$("#vprice").textContent=n?`${n} scent${n>1?"s":""}: ${money([0,9.99,18,24][n])}`:"Select scents"};md.querySelectorAll(".vsel").forEach(x=>x.addEventListener("change",up))}
+ const addQ=()=>{if(p.valMain){const L=vs();if(!L.length){$("#vprice").textContent="Please choose at least 1 scent";return false}L.forEach(t=>cart[t]=(cart[t]||0)+1);md.querySelectorAll(".vsel").forEach(x=>x.value="");$("#vprice").textContent="Added! Pick another set or check out.";drawCart();return true}cart[id]=(cart[id]||0)+ +$("#qty").value;drawCart();return true};
+ $("#pAdd").addEventListener("click",ev=>{if(addQ())ev.target.textContent="Added to cart ✓"});
+ $("#pBuy").addEventListener("click",()=>{if(!addQ())return;closeP();$("#openCart").click()});
+ $("#pAsk").addEventListener("click",()=>{closeP();openChat();ask(p.name.replace(/, \d+ ml$/,"")+" price?")})}
+function closeP(){md.classList.remove("on");md.setAttribute("aria-hidden","true")}
+md.addEventListener("click",e=>{if(e.target.closest("[data-mclose]"))return closeP();const t=e.target.closest("[data-th]");if(t){$("#mainimg").src=t.dataset.th;md.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b===t))}if(e.target.closest("[data-f]"))closeP()});
+document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o)openP(+o.dataset.open);const a=e.target.closest("[data-add]");if(a){const id=+a.dataset.add;cart[id]=(cart[id]||0)+1;drawCart();a.textContent="Added ✓";setTimeout(()=>a.textContent="Add to cart",1000)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeP()});
+render();
+/* cart */
+const magQ=()=>Object.entries(cart).reduce((t,[id,q])=>t+(P[id].mag?q:0),0);
+const freeN=()=>Math.floor(magQ()/6);
+const valQ=()=>Object.entries(cart).reduce((t,[id,q])=>t+(P[id].val?q:0),0);
+const valDisc=()=>{const n=valQ();const tier=Math.floor(n/3)*24+[0,9.99,18][n%3];return Math.round((n*9.99-tier)*100)/100};
+const tax=()=>Math.round(total()*0.06*100)/100;
+const total=()=>Object.entries(cart).reduce((t,[id,q])=>t+P[id].price*q,0)-freeN()*6.99-valDisc();
+function drawCart(){const ids=Object.keys(cart).filter(k=>cart[k]>0);
+ $("#count").textContent=ids.reduce((t,k)=>t+cart[k],0);
+ $("#items").innerHTML=ids.length?ids.map(k=>`<div class="line"><span>${esc(P[k].name)}</span><span class="price" style="font-size:16px">${money(P[k].price*cart[k])}</span><div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="Fewer">−</button><span>${cart[k]}</span><button type="button" data-q="${k}" data-d="1" aria-label="More">+</button></div></div>`).join(""):`<p class="empty">Your bag is empty.</p>`;
+ const vq=valQ(),vd=valDisc();if(vq){$("#items").insertAdjacentHTML("beforeend",`<p class="note" style="color:#b12704;font-weight:600">${vd?`Value perfume deal: −${money(vd)}`:""}${vq%3===2?`${vd?"<br>":""}Add 1 more value perfume for just $6.00 (3 for $24)!`:vq%3===1?`${vd?"<br>":""}Add 1 more value perfume: 2 for $18!`:""}</p>`)}
+ const fn=freeN(),mq=magQ();if(ids.length&&(fn||mq%6===5)){$("#items").insertAdjacentHTML("beforeend",`<p class="note" style="color:#067d62;font-weight:600">${fn?`Buy 5, Get 1 Free: ${fn} magnet${fn>1?"s":""} free (−${money(fn*6.99)})`:""}${mq%6===5?`${fn?"<br>":""}Add 1 more magnet, it's FREE!`:""}</p>`)}
+ $("#total").textContent=money(total());$("#tax").textContent=money(tax());$("#grand").textContent=money(total()+tax());checkHow()}
+function checkHow(){const del=document.querySelector("[name=how]:checked").value==="Delivery";$("#addrWrap").hidden=!del;$("#warn").hidden=!(del&&total()<=50)}
+$("#items").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const k=b.dataset.q;cart[k]=Math.max(0,cart[k]+ +b.dataset.d);if(!cart[k])delete cart[k];drawCart()});
+document.querySelectorAll("[name=how]").forEach(r=>r.addEventListener("change",checkHow));
+const dr=$("#drawer");
+$("#openCart").addEventListener("click",()=>{dr.classList.add("on");dr.setAttribute("aria-hidden","false")});
+dr.addEventListener("click",e=>{if(e.target.closest("[data-close]")){dr.classList.remove("on");dr.setAttribute("aria-hidden","true")}});
+$("#checkout").addEventListener("submit",e=>{e.preventDefault();const box=$("#done");const ids=Object.keys(cart);
+ const how=document.querySelector("[name=how]:checked").value;
+ if(!ids.length){box.hidden=false;box.innerHTML=`<p class="warn">Add an item first.</p>`;return}
+ if(how==="Delivery"&&total()<=50){box.hidden=false;box.innerHTML=`<p class="warn">Delivery needs an order over $50. Add a little more, or choose pickup.</p>`;return}
+ const txt=`Vartique World order\n${ids.map(k=>`${cart[k]} × ${P[k].name} – ${money(P[k].price*cart[k])}`).join("\n")}${freeN()?`\nBuy 5, Get 1 Free: −${money(freeN()*6.99)}`:""}${valDisc()?`\nValue perfume deal: −${money(valDisc())}`:""}\nSubtotal: ${money(total())}\nSales tax (6%): ${money(tax())}\nTotal: ${money(total()+tax())}\n${how}${how==="Delivery"?": "+$("#addr").value:""}\nName: ${$("#name").value}\nPhone: ${$("#phone").value}`;
+ box.hidden=false;box.innerHTML=`<div class="summary"></div><button class="btn ghost" type="button" id="copy">Copy order</button><p class="note">Text or email this order to ${PHONE} or ${EMAIL} and we will confirm it.</p>`;
+ box.querySelector(".summary").textContent=txt;
+ $("#copy").addEventListener("click",async ev=>{try{await navigator.clipboard.writeText(txt);ev.target.textContent="Copied"}catch(err){ev.target.textContent="Select the text above to copy"}})});
+drawCart();
+
+/* chat */
+const chat=$("#chat"),msgs=$("#msgs");
+function say(t,who){const d=document.createElement("div");d.className="m "+who;d.dir="auto";d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+const catList=CATS.map(c=>c.name).join(", ");
+const KB=[
+ [/hour|open|close|time|today|sunday|weekend/,()=>{const st=status();return`We're open Monday to Saturday 10 AM – 9 PM, and Sunday 11 AM – 7 PM. ${st.open?"We're open right now!":"We're closed right now."}`}],
+ [/where|location|find|address|direction|level|floor|mall|park/,()=>"We're inside Springfield Town Center on the upper level, close to &pizza (the former JCPenney side)."],
+ [/deliver|ship|send/,()=>"We offer FREE local delivery within 10 miles of Springfield Town Center on orders over $50. Choose \"Free local delivery\" in your bag."],
+ [/pick ?up|reserve|hold/,()=>"Add items to your bag, choose Store pickup, and send us your order. We'll have it ready the same day at the store."],
+ [/return|exchange|refund/,()=>"You can exchange items in store within 5 days of purchase."],
+ [/gift|wrap|box|present|birthday|anniversary/,()=>"Yes! We have gift boxes and can pack your item ready to give. For gift ideas, try our perfume sets, jewelry and home decor."],
+ [/pay|card|cash|apple|online/,()=>"You can pay online or in store when you pick up."],
+ [/phone|call|contact|email|text|number/,()=>`Call or text us at ${PHONE}, or email ${EMAIL}.`],
+ [/perfume|cologne|fragrance|scent|oud|attar/,()=>"We carry long-lasting original Dubai perfumes from Lattafa, Al Haramain and more. Tell me the perfume name (for example \"Yara Pink\" or \"Khamrah\") and I'll give you the latest price."],
+ [/value|cheap|budget|3 for|three for|clone|affordable/,()=>"Our value perfumes are 1 for $9.99, 2 for $18, or 3 for $24, mix any scents! Tap \"Value Perfumes: Mix & Match\" in the shop, or tell me a scent name (like \"Golf Blue\" or \"Kiara\")."],
+ [/magnet|souvenir|virginia|washington|opener|fridge/,()=>"Our Virginia and Washington D.C. souvenir magnets are $6.99 each. Special offer: Buy 5, Get 1 Free! Tap \"Souvenirs & Gifts\" to see them all."],
+ [/jewel|necklace|earring|bracelet|ring|charm|bag|purse|tote|clutch|backpack|plush|toy|case|charger|cable|decor|keychain/,()=>"You'll find our jewelry, handbags, backpacks, keychains, plush toys, gifts and mobile accessories in our store at Springfield Town Center. Online, we're featuring original Dubai perfumes right now, with more collections coming soon."],
+ [/price|cost|how much|cheap|deal|discount|sale|offer/,()=>"Holiday sale: original Dubai perfumes are 20% off right now! Tell me the product name and I'll give you its latest price."],
+ [/stock|available|have|carry|sell/,()=>`We carry ${catList}. To check a specific item, call or text ${PHONE}.`],
+ [/^(hi|hello|hey|salam|assalam)/,()=>"Hi! Welcome to Vartique World. Ask me about hours, location, delivery, exchanges or products."],
+ [/thank/,()=>"You're welcome! Hope to see you at the store soon."]];
+const STOP=new Set("price prices cost costs how much what whats is are the of for do you have perfume perfumes fragrance lattafa 100 please tell me about dubai original and want need buy this that show can get your price? any precio precios cuanto cuesta cuestan cual que tienen tienes hay del los las por favor quiero necesito este esta original perfume fragancia hola".split(" "));
+const toks=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>=3&&!STOP.has(w));
+const tm=(w,n)=>n===w||(n.length>=4&&w.startsWith(n))||(w.length>=4&&n.startsWith(w))||(w.length>=5&&n.length>=5&&w.slice(0,4)===n.slice(0,4));
+function findProducts(q){const qt=toks(q);if(!qt.length)return[];let best=0,res=[];
+ for(const p of P){const nt=toks(p.name);const sc=qt.filter(w=>nt.some(n=>tm(w,n))).length;if(sc>best){best=sc;res=[p]}else if(sc===best&&sc>0)res.push(p)}
+ return best?res.sort((a,b)=>toks(a.name).length-toks(b.name).length):[]}
+function productReply(p){
+ if(p.dubai)return `${p.name}\n${money(p.price)}  (was ${money(p.was)}) · Save 20%, holiday sale\n✓ 100% original Dubai perfume, guaranteed\n✓ Long-lasting fragrance\nBuy with confidence: pick it up today at Springfield Town Center, or get free local delivery on orders over $50.\nAny questions? Our store manager is happy to help: ${PHONE}.`;
+ return `${p.name}\n${money(p.price)}\nOrder online for same-day pickup at Springfield Town Center, or get free local delivery on orders over $50.\nAny questions? Our store manager is happy to help: ${PHONE}.`}
+function sayActions(btns){const w=document.createElement("div");w.className="acts";btns.forEach(([label,fn])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);w.appendChild(b)});msgs.appendChild(w);msgs.scrollTop=msgs.scrollHeight}
+const deacc=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const ESW=/\b(hola|buenas|buenos|precio|precios|cuanto|cuesta|cuestan|donde|esta|estan|abierto|abren|cierran|horario|hora|horas|envio|envios|entrega|entregan|domicilio|devolucion|devoluciones|devolver|regresar|cambio|cambiar|reembolso|regalo|regalos|caja|envolver|pago|pagar|tarjeta|efectivo|tienen|tienes|hay|gracias|quiero|necesito|cual|que|tienda|perfumes?|fragancia|olor|recoger|telefono|llamar|correo|juguete|peluche|ubicacion|centro|comercial|por favor|oferta|descuento|rebaja)\b/;
+const isES=q=>/[¿¡ñ]/.test(q.toLowerCase())||ESW.test(deacc(q))&&!/\b(the|what|how|where|price|do you|are you|is it|cheap|value|budget|best|good|any|need|want|show)\b/.test(q.toLowerCase());
+const KB_ES=[
+ [/^(hola|buenas|buenos)/,()=>"¡Hola! Bienvenido a Vartique World. Pregúntame por el horario, la ubicación, la entrega, los cambios o el precio de cualquier producto."],
+ [/gracias/,()=>"¡De nada! Esperamos verte pronto en la tienda."],
+ [/hora|horario|abierto|abren|cierran|domingo|hoy/,()=>{const st=status();return`Abrimos de lunes a sábado de 10 AM a 9 PM, y el domingo de 11 AM a 7 PM. ${st.open?"¡Estamos abiertos ahora mismo!":"En este momento estamos cerrados."}`}],
+ [/donde|ubicacion|direccion|centro comercial|mall|piso|nivel|estacionamiento/,()=>"Estamos dentro de Springfield Town Center, en el nivel superior, cerca de &pizza (el lado del antiguo JCPenney)."],
+ [/envio|entrega|domicilio|enviar|delivery/,()=>"Ofrecemos entrega local GRATIS a menos de 10 millas de Springfield Town Center en pedidos de más de $50. Elige \"Free local delivery\" en tu bolsa."],
+ [/recoger|reservar|apartar/,()=>"Agrega los productos a tu bolsa, elige recoger en tienda y envíanos tu pedido. Lo tendremos listo el mismo día."],
+ [/devolucion|devolver|regresar|cambio|cambiar|reembolso/,()=>"Puedes cambiar tus productos en la tienda dentro de los 5 días posteriores a la compra."],
+ [/regalo|caja|envolver|cumpleanos|aniversario/,()=>"¡Sí! Tenemos cajas de regalo y empacamos tu compra lista para regalar. Nuestros perfumes de Dubái son un regalo perfecto."],
+ [/pago|pagar|tarjeta|efectivo/,()=>"Puedes pagar en línea o en la tienda al recoger tu pedido."],
+ [/telefono|llamar|contacto|correo|numero/,()=>`Llámanos o envíanos un mensaje al ${PHONE}, o escríbenos a ${EMAIL}.`],
+ [/iman|imanes|recuerdo|souvenir|virginia|washington/,()=>"Nuestros imanes de recuerdo de Virginia y Washington D.C. cuestan $6.99 cada uno. ¡Compra 5 y llévate 1 gratis! Toca \"Souvenirs & Gifts\" para verlos."],
+ [/perfume|fragancia|colonia|oud/,()=>"Tenemos perfumes originales de Dubái de larga duración, de Lattafa, Al Haramain y más. Dime el nombre del perfume (por ejemplo \"Yara Pink\" o \"Khamrah\") y te doy el precio más reciente."],
+ [/precio|cuanto|cuesta|oferta|descuento|rebaja/,()=>"¡Oferta navideña: 20% de descuento en perfumes originales de Dubái! Dime el nombre del producto y te doy su precio más reciente."]];
+function productReplyES(p){
+ if(p.dubai)return `${p.name}\n${money(p.price)}  (antes ${money(p.was)}) · Ahorra 20%, oferta navideña\n✓ Perfume original de Dubái 100% garantizado\n✓ Fragancia de larga duración\nCompra con confianza: recógelo hoy en Springfield Town Center o recibe entrega local gratis en pedidos de más de $50.\n¿Tienes alguna pregunta? Nuestro gerente de tienda te ayuda con gusto: ${PHONE}.`;
+ return `${p.name}\n${money(p.price)}\nPide en línea y recógelo el mismo día en Springfield Town Center, o recibe entrega local gratis en pedidos de más de $50.\n¿Tienes alguna pregunta? Nuestro gerente de tienda te ayuda con gusto: ${PHONE}.`}
+const NF=x=>x.normalize("NFD");
+const mk=(arr)=>arr.map(([src,f])=>[new RegExp(NF(src)),f]);
+const KB_BN=mk([
+ ["^(হ্যালো|হাই|সালাম|আসসালামু|আস্সালামু|নমস্কার|salam|assalamu|hello|hi)",()=>"হ্যালো! Vartique World-এ আপনাকে স্বাগতম। খোলার সময়, ঠিকানা, ডেলিভারি, এক্সচেঞ্জ বা যেকোনো প্রোডাক্টের দাম জিজ্ঞেস করুন।"],
+ ["ধন্যবাদ|থ্যাংক|dhonnobad|thanks",()=>"আপনাকেও ধন্যবাদ! শিগগিরই দোকানে দেখা হবে, আশা করি।"],
+ ["সময়|খোলা|বন্ধ|কখন|রবিবার|আজ|khola|bondho|kokhon|shomoy|somoy|time",()=>{const st=status();return`আমরা সোমবার থেকে শনিবার সকাল ১০টা থেকে রাত ৯টা, আর রবিবার সকাল ১১টা থেকে সন্ধ্যা ৭টা পর্যন্ত খোলা থাকি। ${st.open?"এই মুহূর্তে আমরা খোলা আছি!":"এই মুহূর্তে আমরা বন্ধ।"}`}],
+ ["কোথায়|ঠিকানা|লোকেশন|মল|তলা|পার্কিং|kothay|kotay|koi|thikana|location|mall",()=>"আমরা Springfield Town Center-এর উপরের তলায়, &pizza-র কাছে (আগের JCPenney-র দিকে)।"],
+ ["ডেলিভারি|হোম|পাঠা|শিপিং|delivery|deliveri|pathan|pathaben",()=>"Springfield Town Center থেকে ১০ মাইলের মধ্যে $50-এর বেশি অর্ডারে আমরা ফ্রি লোকাল ডেলিভারি দিই।"],
+ ["পিকআপ|রিজার্ভ|রেখে",()=>"প্রোডাক্ট ব্যাগে যোগ করুন, স্টোর পিকআপ বেছে নিন আর অর্ডার পাঠান। একই দিনে দোকানে রেডি থাকবে।"],
+ ["এক্সচেঞ্জ|বদল|ফেরত|রিটার্ন|রিফান্ড|exchange|bodol|ferot|return",()=>"কেনার ৫ দিনের মধ্যে দোকানে এসে প্রোডাক্ট এক্সচেঞ্জ করতে পারবেন।"],
+ ["গিফট|উপহার|বক্স|প্যাক|জন্মদিন|gift|box|pack",()=>"জি! আমাদের গিফট বক্স আছে, উপহার দেওয়ার মতো করে প্যাক করে দিই। আমাদের অরিজিনাল দুবাই পারফিউম উপহার হিসেবে দারুণ।"],
+ ["পেমেন্ট|কার্ড|ক্যাশ|টাকা দি",()=>"অনলাইনে অথবা দোকানে পিকআপের সময় পেমেন্ট করতে পারবেন।"],
+ ["ফোন|নম্বর|নাম্বার|যোগাযোগ|ইমেইল|কল|phone|number|nombor|email",()=>`কল বা টেক্সট করুন ${PHONE} নম্বরে, অথবা ইমেইল করুন ${EMAIL}-এ।`],
+ ["ম্যাগনেট|সুভেনির|স্যুভেনির|সুভেনিয়ার|magnet|souvenir",()=>"আমাদের Virginia আর Washington D.C. স্যুভেনির ম্যাগনেট প্রতিটা $6.99। অফার: ৫টা কিনলে ১টা ফ্রি! দেখতে \"Souvenirs & Gifts\" ট্যাবে যান।"],
+ ["পারফিউম|সুগন্ধি|আতর|পারফিউমস|perfume|parfum|ator",()=>"আমাদের কাছে Lattafa, Al Haramain-সহ দীর্ঘস্থায়ী অরিজিনাল দুবাই পারফিউম আছে। পারফিউমের নাম বলুন (যেমন \"Yara Pink\" বা \"Khamrah\"), আমি সর্বশেষ দাম জানিয়ে দেবো।"],
+ ["দাম|কত|প্রাইস|ছাড়|অফার|ডিসকাউন্ট|dam|daam|koto|offer|discount|chhar",()=>"হলিডে সেল: অরিজিনাল দুবাই পারফিউমে এখন ২০% ছাড়! প্রোডাক্টের নাম বলুন, আমি তার সর্বশেষ দাম জানিয়ে দেবো।"]]);
+const KB_AR=mk([
+ ["^(مرحبا|اهلا|أهلا|السلام|هلا)",()=>"أهلًا وسهلًا بك في Vartique World! اسألني عن أوقات العمل أو الموقع أو التوصيل أو الاستبدال أو سعر أي منتج."],
+ ["شكرا|شكرًا|مشكور",()=>"على الرحب والسعة! نتمنى رؤيتك قريبًا في المتجر."],
+ ["ساعات|مفتوح|تفتح|تغلق|متى|الأحد|الاحد|اليوم|دوام",()=>{const st=status();return`نفتح من الاثنين إلى السبت من 10 صباحًا حتى 9 مساءً، ويوم الأحد من 11 صباحًا حتى 7 مساءً. ${st.open?"نحن مفتوحون الآن!":"نحن مغلقون الآن."}`}],
+ ["أين|اين|عنوان|موقع|مكان|الطابق|مول",()=>"نحن داخل سبرينغفيلد تاون سنتر (Springfield Town Center)، في الطابق العلوي، بالقرب من &pizza (جهة متجر JCPenney سابقًا)."],
+ ["توصيل|شحن|ترسل|المنزل",()=>"نوفّر توصيلًا محليًا مجانيًا ضمن 10 أميال من سبرينغفيلد تاون سنتر للطلبات التي تزيد عن 50 دولارًا."],
+ ["استلام|حجز|احجز",()=>"أضف المنتجات إلى حقيبتك، واختر الاستلام من المتجر، وأرسل طلبك. سيكون جاهزًا في نفس اليوم."],
+ ["استبدال|تبديل|ارجاع|إرجاع|استرجاع|استرداد",()=>"يمكنك استبدال المنتجات في المتجر خلال 5 أيام من الشراء."],
+ ["هدية|هدايا|تغليف|علبة|عيد ميلاد",()=>"نعم! لدينا علب هدايا ونغلّف مشترياتك جاهزة للإهداء. عطور دبي الأصلية لدينا هدية مثالية."],
+ ["دفع|بطاقة|نقد|كاش",()=>"يمكنك الدفع عبر الإنترنت أو في المتجر عند الاستلام."],
+ ["هاتف|رقم|اتصال|تواصل|ايميل|بريد",()=>`اتصل بنا أو أرسل رسالة على ${PHONE}، أو راسلنا على ${EMAIL}.`],
+ ["مغناطيس|مغناطيسات|تذكار|تذكارية",()=>"مغناطيسات تذكارية لفرجينيا وواشنطن العاصمة بسعر 6.99 دولار للقطعة. عرض: اشترِ 5 واحصل على 1 مجانًا! اضغط \"Souvenirs & Gifts\" لمشاهدتها."],
+ ["عطر|عطور|بخور|دهن",()=>"لدينا عطور دبي أصلية تدوم طويلًا من لطافة والحرمين وغيرها. أخبرني باسم العطر (مثل \"Yara Pink\" أو \"Khamrah\") وسأعطيك أحدث سعر."],
+ ["سعر|اسعار|أسعار|كم|بكم|خصم|عرض|تخفيض",()=>"عرض العطلات: خصم 20% على عطور دبي الأصلية! أخبرني باسم المنتج وسأعطيك سعره الحالي."]]);
+const ALIAS=[["ইয়ারা","yara"],["ইয়ারা","yara"],["ইয়ারা","yara"],["পিংক","pink"],["পিঙ্ক","pink"],["গোলাপি","pink"],["খামরাহ","khamrah"],["খামরা","khamrah"],["খামরাহ্","khamrah"],["আসাদ","asad"],["এলিক্সির","elixir"],["এলিক্সার","elixir"],["হায়াতি","hayaati"],["হায়াতি","hayaati"],["বারাকাত","barakkat"],["বারাক্কাত","barakkat"],["কনফেশন","confession"],["হিজ","his"],["হার","her"],["অ্যারাবিয়ান","arabian"],["আরাবিয়ান","arabian"],["নাইট","night"],["উদ","oud"],["ঊদ","oud"],["দুখান","dukhan"],["মিরা","mira"],["ওয়াহা","waha"],["হারামাইন","haramain"],["অ্যাম্বার","amber"],["সাদা","white"],["হোয়াইট","white"],["সাকিনা","sakeena"],["আসওয়াদ","aswad"],["আওসাদ","awsad"],["হারিম","hareem"],["হারেম","hareem"],["সুলতান","sultan"],["হাওয়াস","hawas"],["হাওয়াস","hawas"],["বারবন","bourbon"],["বোরবন","bourbon"],["মালেকি","maleky"],["আফনান","afnan"],["ওডিসি","odyssey"],["ঈমান","emaan"],["ইমান","emaan"],["আলপাইন","alpine"],["সুলতান","sultan"],["এস্কেপ","escape"],["তিয়ামো","tiamo"],["জাহারাত","zaharat"],["মিস ভিক্টোরিয়া","miss victoria"],["রামজ","ramz"],["শামস","shams"],["ইন্টেন্স","intense"],["মাস্ক","musk"],["শাহীন","shaheen"],["শাহিন","shaheen"],["নাফিসা","nafisa"],["ডেলিস","delice"],["রুম্বা","rumba"],["পিংক পার্ল","pink pearl"],["বেস্ট গার্ল","best girl"],["রুজ","rouge"],["অ্যাবসোলু","absolu"],["ক্লাব দে নুই","club nuit"],["ক্লাব","club"],["মাইলস্টোন","milestone"],["ইয়াম ইয়াম","yum"],["ইয়াম","yum"],["চকলেট","chocolat"],["শকোলা","chocolat"],["মেগা","mega"],["ম্যান্ডারিন","mandarin"],["আন্দালুসি","andalusi"],["মারওয়া","marwa"],["অডিসি","odyssey"],["আরমাফ","armaf"],["পিওর","pure"],["এলিগেন্স","elegance"],["কান্নাস","qannas"],["আল কান্নাস","qannas"],["অ্যামেথিস্ট","amethyst"],["মিস্টিক","mystique"],["ডেলাইলা","delilah"],["দেলিলা","delilah"],["খলিফা","khalifah"],["খালিফা","khalifah"],["সাকীনা","sakeena"],["বাদি","badee"],["বাদে","badee"],["আভান্ট","avant"],["অ্যাভান্ট","avant"],["কিউবা","cuba"],["একলেয়ার","eclaire"],["এক্লেয়ার","eclaire"],["আনগাম","angham"],["আংহাম","angham"],["ফাখার","fakhar"],["ফখর","fakhar"],["রোজ","rose"],["গোল্ড","gold"],["সিলভার","silver"],["মোই","moi"],["ময়","moi"],["কালো","black"],["ব্ল্যাক","black"],["বাদামি","brown"],["ব্রাউন","brown"],["লাল","red"],["ক্যান্ডি","candy"],["তুস","tous"],["জানজিবার","zanzibar"],["ক্যাপিবারা","capybara"],["হ্যালো কিটি","hello kitty"],["মাইলস্টোন","milestone"],["মারওয়া","marwa"],
+ ["يارا","yara"],["سكينة","sakeena"],["ايمان","emaan"],["إيمان","emaan"],["سلطان","sultan"],["زهرة العود","zaharat"],["رمز لطافة","ramz"],["رمز","ramz"],["شمس الإمارات","shams"],["مسك العود","musk oud"],["شاهين","shaheen"],["نفيسة","nafisa"],["مروة","marwa"],["الأندلسي","andalusi"],["الاندلسي","andalusi"],["أوساد","awsad"],["حريم السلطان","hareem sultan"],["هوس","hawas"],["بوربون","bourbon"],["الملكي","maleky"],["الجوهر الذهبي","gold elixir"],["افنان","afnan"],["القناص","qannas"],["قناص","qannas"],["جمشت","amethyst"],["دليلة","delilah"],["الخليفة","khalifah"],["بديع العود","badee"],["بديع","badee"],["كوبا","cuba"],["اكلير","eclaire"],["إكلير","eclaire"],["انغام","angham"],["أنغام","angham"],["فخر لطافة","fakhar"],["فخر","fakhar"],["ذهبي","gold"],["فضي","silver"],["خمرة","khamrah"],["خمره","khamrah"],["أسد","asad"],["اسد","asad"],["حياتي","hayaati"],["بركات","barakkat"],["عود","oud"],["دخان","dukhan"],["ميرا","mira"],["واحة","waha"],["الحرمين","haramain"],["عنبر","amber"],["وردي","pink"],["أبيض","white"],["ابيض","white"],["أسود","aswad black"],["اسود","aswad black"],["بني","brown"],["أحمر","red"],["احمر","red"],["كاندي","candy"],["إليكسير","elixir"],["اليكسير","elixir"],["اعتراف","confession"],["ليالي عربية","arabian night"],["زنجبار","zanzibar"],["توس","tous"]].map(([k,v])=>[NF(k),v]).sort((a,b)=>b[0].length-a[0].length);
+const xlate=q=>{let t=NF(q);for(const [k,v] of ALIAS)t=t.split(k).join(" "+v+" ");return t};
+const BNL=/\b(dam|daam|koto|kothay|kotay|ache|achhe|apnader|apnar|khola|bondho|dhonnobad|lagbe|dokan|deben|den|ase)\b/;
+function lang(q){if(/[ঀ-৿]/.test(q))return"bn";if(/[؀-ۿ]/.test(q))return"ar";if(isES(q))return"es";const d=deacc(q);if(BNL.test(d))return"bn";return"en"}
+const LKB={en:KB,es:KB_ES,bn:KB_BN,ar:KB_AR};
+const GREET={en:/^(hi|hello|hey|salam|assalam|thanks|thank you)\b/,es:/^(hola|buenas|buenos|gracias)\b/,bn:new RegExp(NF("^(হ্যালো|হাই|সালাম|আসসালামু|আস্সালামু|নমস্কার|ধন্যবাদ)")),ar:/^(مرحبا|اهلا|أهلا|السلام|هلا|شكرا)/};
+const FALLBACK={en:()=>`Good question! I don't have that answer yet. Please call or text ${PHONE} and our store manager will help you right away.`,es:()=>`¡Buena pregunta! Todavía no tengo esa respuesta. Llama o envía un mensaje al ${PHONE} y nuestro gerente de tienda te ayudará enseguida.`,bn:()=>`ভালো প্রশ্ন! এর উত্তর এখনো আমার কাছে নেই। ${PHONE} নম্বরে কল বা টেক্সট করুন, আমাদের স্টোর ম্যানেজার সাথে সাথে সাহায্য করবেন।`,ar:()=>`سؤال رائع! ليست لدي الإجابة بعد. اتصل أو أرسل رسالة على ${PHONE} وسيساعدك مدير المتجر فورًا.`};
+function productReplyBN(p){const tail=`\nকোনো প্রশ্ন আছে? আমাদের স্টোর ম্যানেজার সাহায্য করতে প্রস্তুত: ${PHONE}।`;
+ if(p.dubai)return `${p.name}\n${money(p.price)}  (আগে ${money(p.was)}) · ২০% ছাড়, হলিডে সেল\n✓ ১০০% অরিজিনাল দুবাই পারফিউম, গ্যারান্টিসহ\n✓ দীর্ঘস্থায়ী সুগন্ধ\nনিশ্চিন্তে কিনুন: আজই Springfield Town Center থেকে নিয়ে যান, অথবা $50-এর বেশি অর্ডারে ফ্রি লোকাল ডেলিভারি নিন।`+tail;
+ return `${p.name}\n${money(p.price)}\nঅনলাইনে অর্ডার করে একই দিনে Springfield Town Center থেকে নিয়ে যান, অথবা $50-এর বেশি অর্ডারে ফ্রি লোকাল ডেলিভারি নিন।`+tail}
+function productReplyAR(p){const tail=`\nلديك سؤال؟ يسعد مدير المتجر بمساعدتك: ${PHONE}.`;
+ if(p.dubai)return `${p.name}\n${money(p.price)}  (كان ${money(p.was)}) · وفّر 20%، عرض العطلات\n✓ عطر دبي أصلي 100% مضمون\n✓ رائحة تدوم طويلًا\nاشترِ بثقة: استلمه اليوم من سبرينغفيلد تاون سنتر، أو احصل على توصيل محلي مجاني للطلبات فوق 50 دولارًا.`+tail;
+ return `${p.name}\n${money(p.price)}\nاطلب عبر الإنترنت واستلمه في نفس اليوم من سبرينغفيلد تاون سنتر، أو احصل على توصيل محلي مجاني للطلبات فوق 50 دولارًا.`+tail}
+const PR={en:productReply,es:productReplyES,bn:productReplyBN,ar:productReplyAR};
+const UI={en:{add:"Add to bag",added:"Added to bag ✓",opt:n=>`We have ${n} options. Which one would you like the price for?`,pre:""},es:{add:"Añadir a la bolsa",added:"Añadido ✓",opt:n=>`Tenemos ${n} opciones. ¿De cuál quieres saber el precio?`,pre:"precio "},bn:{add:"ব্যাগে যোগ করুন",added:"যোগ হয়েছে ✓",opt:n=>`আমাদের ${n}টি অপশন আছে। কোনটার দাম জানতে চান?`,pre:"দাম "},ar:{add:"أضف إلى الحقيبة",added:"تمت الإضافة ✓",opt:n=>`لدينا ${n} خيارات. أيّها تريد معرفة سعره؟`,pre:"سعر "}};
+function answer(q,force){const L=force||lang(q),t=L==="en"?q.toLowerCase():L==="es"?deacc(q):NF(q.toLowerCase());
+ if(GREET[L].test(t)&&t.trim().split(/\s+/).length<=3){for(const [re,f] of LKB[L]){if(re.test(t))return{L,s:f()}}}
+ const found=findProducts(xlate(q));
+ if(found.length===1)return{L,p:found[0]};
+ if(found.length>1)return{L,list:found.slice(0,6)};
+ for(const [re,f] of LKB[L]){if(re.test(t))return{L,s:f()}}
+ return{L,s:FALLBACK[L]()}}
+function ask(q,force){if(!q.trim())return;say(q,"me");setTimeout(()=>{const r=answer(q,force),u=UI[r.L];
+ if(r.s)return say(r.s,"bot");
+ if(r.p){say(PR[r.L](r.p)+(r.p.val?({en:"\n🎁 Mix & match any value perfumes: 1 for $9.99 · 2 for $18 · 3 for $24",es:"\n🎁 Combina perfumes económicos: 1 por $9.99 · 2 por $18 · 3 por $24",bn:"\n🎁 যেকোনো ভ্যালু পারফিউম মিলিয়ে: ১টা $9.99 · ২টা $18 · ৩টা $24",ar:"\n🎁 اخلط أي عطور اقتصادية: 1 بـ 9.99$ · 2 بـ 18$ · 3 بـ 24$"})[r.L]:"")+(r.p.mag?({en:"\n🎁 Buy 5, Get 1 Free on all magnets!",es:"\n🎁 ¡Compra 5 imanes y llévate 1 gratis!",bn:"\n🎁 ৫টা ম্যাগনেট কিনলে ১টা ফ্রি!",ar:"\n🎁 اشترِ 5 مغناطيسات واحصل على 1 مجانًا!"})[r.L]:""),"bot");sayActions([[u.add,ev=>{cart[r.p.id]=(cart[r.p.id]||0)+1;drawCart();ev.target.textContent=u.added}]]);return}
+ say(u.opt(r.list.length),"bot");sayActions(r.list.map(p=>[p.name.replace(/, \d+ ml$/,""),()=>ask(u.pre+p.name,r.L)]))},350)}
+const CH=["Yara Pink price?","Are you open now?","Where are you in the mall?","Do you deliver?","Exchange policy?"];
+$("#chips").innerHTML=CH.map(c=>`<button type="button">${esc(c)}</button>`).join("");
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent)});
+function openChat(){chat.classList.add("on");if(!msgs.children.length)say("Hi! I'm the Vartique World assistant. Ask about hours, location, delivery, exchanges, gifts or any product price.\nAsk in your language: English, Español, বাংলা, العربية.","bot");$("#chatin").focus()}
+$("#chatfab").addEventListener("click",()=>chat.classList.contains("on")?chat.classList.remove("on"):openChat());
+$("#askTop").addEventListener("click",openChat);$("#askFoot").addEventListener("click",openChat);
+$("#chatx").addEventListener("click",()=>chat.classList.remove("on"));
+$("#chatform").addEventListener("submit",e=>{e.preventDefault();const i=$("#chatin");ask(i.value);i.value=""});
+}
+</script>
+</body>
+</html>
