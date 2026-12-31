@@ -38,7 +38,7 @@ func (h *Handler) list(c *gin.Context) {
 	if a := c.Query("active"); a != "" {
 		q = q.Where("is_active = ?", a == "true")
 	}
-	var out []models.User
+	out := []models.User{}
 	total, err := httpx.Paginate(q.Order(httpx.Sort(c, map[string]string{"email": "email", "created_at": "created_at", "name": "first_name"}, "created_at DESC")), page, per, &out)
 	if err != nil {
 		httpx.Fail(c, err)

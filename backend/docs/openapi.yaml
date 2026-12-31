@@ -1,1 +1,3005 @@
+# Generated reference for the Vartique World REST API.
 openapi: 3.0.3
+info:
+  title: Vartique World API
+  version: 1.0.0
+  description: 'REST API for the Vartique World store (Springfield Town Center, VA).
+
+
+    All responses use the envelope `{"data": ..., "meta": {...}}` or `{"error": {"code", "message", "details"}}`.
+
+    Authenticate with `Authorization: Bearer <access_token>` from /auth/login. Staff routes require role ADMIN or MANAGER plus the listed permission; permissions are enforced on the server.'
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Meta:
+      type: object
+      properties:
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+    UserView:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - MANAGER
+          - CUSTOMER
+        permissions:
+          type: array
+          items:
+            type: string
+        customer_id:
+          type: integer
+    Session:
+      type: object
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/UserView'
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        sku:
+          type: string
+        barcode:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        brand:
+          type: string
+        category_id:
+          type: integer
+        category_name:
+          type: string
+        department:
+          type: string
+          description: 'top-level category slug: perfume | souvenir'
+        price:
+          type: number
+          description: price before cart promotions
+        compare_at_price:
+          type: number
+          description: list price when on sale
+        selling_price:
+          type: number
+        sale_price:
+          type: number
+        is_dubai:
+          type: boolean
+        promo_group:
+          type: string
+          enum:
+          - ''
+          - magnet_b5g1
+          - value_3for24
+        is_listed:
+          type: boolean
+        track_inventory:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - active
+          - draft
+          - archived
+        stock:
+          type: integer
+        low_stock_threshold:
+          type: integer
+        images:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              url:
+                type: string
+              alt:
+                type: string
+              sort_order:
+                type: integer
+        purchase_price:
+          type: number
+          description: staff only
+        margin_percent:
+          type: number
+          description: staff only
+    ProductInput:
+      type: object
+      properties:
+        name:
+          type: string
+        sku:
+          type: string
+        barcode:
+          type: string
+        brand:
+          type: string
+        description:
+          type: string
+        category_id:
+          type: integer
+        supplier_id:
+          type: integer
+        purchase_price:
+          type: number
+        selling_price:
+          type: number
+        sale_price:
+          type: number
+        clear_sale_price:
+          type: boolean
+        is_dubai:
+          type: boolean
+        promo_group:
+          type: string
+        is_listed:
+          type: boolean
+        track_inventory:
+          type: boolean
+        status:
+          type: string
+        low_stock_threshold:
+          type: integer
+        initial_stock:
+          type: integer
+    ItemInput:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        variant_id:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+      - product_id
+      - quantity
+    CheckoutInput:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemInput'
+        fulfillment_method:
+          type: string
+          enum:
+          - pickup
+          - delivery
+        contact:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+            phone:
+              type: string
+          required:
+          - name
+          - phone
+        address:
+          type: object
+          properties:
+            line1:
+              type: string
+            line2:
+              type: string
+            city:
+              type: string
+            state:
+              type: string
+            postal_code:
+              type: string
+        notes:
+          type: string
+        pay_in_store:
+          type: boolean
+      required:
+      - items
+      - fulfillment_method
+      - contact
+    PaymentIntent:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum:
+          - stripe
+          - mock
+        id:
+          type: string
+        client_secret:
+          type: string
+        publishable_key:
+          type: string
+        status:
+          type: string
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        order_number:
+          type: string
+        channel:
+          type: string
+        status:
+          type: string
+          enum:
+          - pending
+          - paid
+          - processing
+          - ready
+          - shipped
+          - delivered
+          - completed
+          - cancelled
+          - refunded
+        payment_status:
+          type: string
+        fulfillment_method:
+          type: string
+        fulfillment_status:
+          type: string
+        contact_name:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
+          type: string
+        subtotal:
+          type: number
+        discount_total:
+          type: number
+        tax_rate:
+          type: number
+        tax_total:
+          type: number
+        shipping_total:
+          type: number
+        grand_total:
+          type: number
+        placed_at:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id:
+                type: integer
+              sku:
+                type: string
+              name:
+                type: string
+              quantity:
+                type: integer
+              unit_price:
+                type: number
+              list_price:
+                type: number
+              line_discount:
+                type: number
+              line_total:
+                type: number
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Create a customer account
+      responses:
+        '201':
+          description: Session
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Session'
+        '400': &id001
+          $ref: '#/components/responses/Error'
+        '404': *id001
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                phone:
+                  type: string
+              required:
+              - email
+              - password
+              - first_name
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Sign in (customers and staff)
+      responses:
+        '200':
+          description: Session
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Session'
+        '400': *id001
+        '404': *id001
+      description: Rate limited to 10 requests per minute per IP.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+              - email
+              - password
+  /auth/refresh:
+    post:
+      tags:
+      - Auth
+      summary: Rotate refresh token
+      responses:
+        '200':
+          description: Session
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Session'
+        '400': *id001
+        '404': *id001
+      description: Each refresh token works once. Replaying a used token revokes all sessions of the user.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh_token:
+                  type: string
+              required:
+              - refresh_token
+  /auth/logout:
+    post:
+      tags:
+      - Auth
+      summary: Revoke a refresh token
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '404': *id001
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refresh_token:
+                  type: string
+  /auth/me:
+    get:
+      tags:
+      - Auth
+      summary: Current user with role and permissions
+      responses:
+        '200':
+          description: User
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/UserView'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+  /auth/change-password:
+    post:
+      tags:
+      - Auth
+      summary: Change own password
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                current_password:
+                  type: string
+                new_password:
+                  type: string
+                  minLength: 8
+              required:
+              - current_password
+              - new_password
+  /products:
+    get:
+      tags:
+      - Products
+      summary: List products
+      responses:
+        '200':
+          description: Paginated list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '404': *id001
+      description: Public. Staff with products.view also receive purchase_price and margin_percent.
+      security: []
+      parameters:
+      - &id002
+        name: page
+        in: query
+        schema:
+          type: integer
+        description: ''
+      - &id003
+        name: per_page
+        in: query
+        schema:
+          type: integer
+        description: ''
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: category
+        in: query
+        schema:
+          type: string
+        description: category slug, includes children
+      - name: brand
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: deals
+        in: query
+        schema:
+          type: boolean
+        description: ''
+      - name: min_price
+        in: query
+        schema:
+          type: number
+        description: ''
+      - name: max_price
+        in: query
+        schema:
+          type: number
+        description: ''
+      - name: sort
+        in: query
+        schema:
+          type: string
+        description: price|-price|name|created_at|id
+      - name: include_hidden
+        in: query
+        schema:
+          type: boolean
+        description: include individual value scents
+      - name: status
+        in: query
+        schema:
+          type: string
+        description: staff only
+      - name: low_stock
+        in: query
+        schema:
+          type: boolean
+        description: staff only
+    post:
+      tags:
+      - Products
+      summary: Create product
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `products.create`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+  /products/{id}:
+    get:
+      tags:
+      - Products
+      summary: Get product
+      responses:
+        '200':
+          description: Product
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '400': *id001
+        '404': *id001
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      tags:
+      - Products
+      summary: Update product
+      responses:
+        '200':
+          description: Product
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Price changes are audit logged. Requires permission `products.update (info) / products.price (prices)`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+    delete:
+      tags:
+      - Products
+      summary: Delete or archive product
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Products with order history are archived instead of deleted. Requires permission `products.delete`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /products/{id}/images:
+    post:
+      tags:
+      - Products
+      summary: Add image (multipart file, max 5 MB, or JSON {url})
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `products.update`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /products/{id}/images/{imageId}:
+    delete:
+      tags:
+      - Products
+      summary: Remove image
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `products.update`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: imageId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /products/{id}/variants:
+    post:
+      tags:
+      - Products
+      summary: Add a product variant
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `products.update`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sku:
+                  type: string
+                name:
+                  type: string
+                selling_price:
+                  type: number
+              required:
+              - sku
+              - name
+  /categories:
+    get:
+      tags:
+      - Categories
+      summary: List categories
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '404': *id001
+      security: []
+    post:
+      tags:
+      - Categories
+      summary: Create category
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `categories.manage`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                slug:
+                  type: string
+                parent_id:
+                  type: integer
+                sort_order:
+                  type: integer
+              required:
+              - name
+  /categories/{id}:
+    put:
+      tags:
+      - Categories
+      summary: Update category
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `categories.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    delete:
+      tags:
+      - Categories
+      summary: Delete empty category
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `categories.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /checkout/quote:
+    post:
+      tags:
+      - Checkout
+      summary: Price a cart (promotions and tax)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '404': *id001
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ItemInput'
+              required:
+              - items
+  /checkout:
+    post:
+      tags:
+      - Checkout
+      summary: Place an order
+      responses:
+        '201':
+          description: Order and payment intent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      order:
+                        $ref: '#/components/schemas/Order'
+                      payment:
+                        $ref: '#/components/schemas/PaymentIntent'
+                      reused:
+                        type: boolean
+        '400': *id001
+        '404': *id001
+      description: Authentication optional. Stock is reserved atomically (409 insufficient_stock when unavailable). Delivery requires a subtotal above the configured minimum (422).
+      security: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        schema:
+          type: string
+          maxLength: 64
+        description: Resubmitting with the same key returns the original order (200) instead of creating a duplicate.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutInput'
+  /orders/track:
+    get:
+      tags:
+      - Checkout
+      summary: Track an order (guest)
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Order'
+        '400': *id001
+        '404': *id001
+      security: []
+      parameters:
+      - name: number
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: contact
+        in: query
+        schema:
+          type: string
+        description: email or phone used at checkout
+  /payments/config:
+    get:
+      tags:
+      - Payments
+      summary: Payment provider config for the browser
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '404': *id001
+      security: []
+  /payments/webhook/stripe:
+    post:
+      tags:
+      - Payments
+      summary: Stripe webhook (signature verified)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '404': *id001
+      description: Handles payment_intent.succeeded and payment_intent.payment_failed.
+      security: []
+  /payments/mock/confirm:
+    post:
+      tags:
+      - Payments
+      summary: Simulate a card payment (test mode only)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '404': *id001
+      description: Only enabled when no Stripe key is configured and APP_ENV is not production.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                order_number:
+                  type: string
+              required:
+              - order_number
+  /payments:
+    get:
+      tags:
+      - Payments
+      summary: List payments
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `payments.view`.
+      parameters:
+      - *id002
+      - *id003
+      - name: status
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: order_id
+        in: query
+        schema:
+          type: integer
+        description: ''
+  /orders:
+    get:
+      tags:
+      - Orders
+      summary: List orders
+      responses:
+        '200':
+          description: Paginated list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `orders.view`.
+      parameters:
+      - *id002
+      - *id003
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: status
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: payment_status
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: fulfillment_method
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: channel
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: customer_id
+        in: query
+        schema:
+          type: integer
+        description: ''
+      - name: from
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: to
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: sort
+        in: query
+        schema:
+          type: string
+        description: ''
+  /orders/{id}:
+    get:
+      tags:
+      - Orders
+      summary: Get order with items, payments, shipments, refunds
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Order'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `orders.view`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /orders/{id}/status:
+    patch:
+      tags:
+      - Orders
+      summary: Advance fulfillment status
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `orders.update`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - processing
+                  - ready
+                  - shipped
+                  - delivered
+                  - completed
+                carrier:
+                  type: string
+                tracking_number:
+                  type: string
+              required:
+              - status
+  /orders/{id}/mark-paid:
+    post:
+      tags:
+      - Orders
+      summary: Record an in-store payment
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `orders.update`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                method:
+                  type: string
+                  enum:
+                  - cash
+                  - card
+              required:
+              - method
+  /orders/{id}/cancel:
+    post:
+      tags:
+      - Orders
+      summary: Cancel order and restock
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `orders.cancel (orders.refund when paid)`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+              required:
+              - reason
+  /orders/{id}/refund:
+    post:
+      tags:
+      - Orders
+      summary: Full or partial refund / return
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `orders.refund`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount:
+                  type: number
+                reason:
+                  type: string
+                restock:
+                  type: boolean
+              required:
+              - reason
+  /inventory:
+    get:
+      tags:
+      - Inventory
+      summary: Stock levels
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `inventory.view`.
+      parameters:
+      - *id002
+      - *id003
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: location
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: low
+        in: query
+        schema:
+          type: boolean
+        description: ''
+      - name: sort
+        in: query
+        schema:
+          type: string
+        description: ''
+  /inventory/low-stock:
+    get:
+      tags:
+      - Inventory
+      summary: Low-stock items
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `inventory.view`.
+  /inventory/transactions:
+    get:
+      tags:
+      - Inventory
+      summary: Stock movement history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `inventory.view`.
+      parameters:
+      - *id002
+      - *id003
+      - name: product_id
+        in: query
+        schema:
+          type: integer
+        description: ''
+      - name: type
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: from
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: to
+        in: query
+        schema:
+          type: string
+        description: ''
+  /inventory/valuation:
+    get:
+      tags:
+      - Inventory
+      summary: Stock value at cost and retail
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `reports.financial`.
+  /inventory/receive:
+    post:
+      tags:
+      - Inventory
+      summary: Receive stock
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `inventory.receive`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: &id004
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                variant_id:
+                  type: integer
+                location:
+                  type: string
+                quantity:
+                  type: integer
+                unit_cost:
+                  type: number
+                supplier_id:
+                  type: integer
+                note:
+                  type: string
+              required:
+              - product_id
+              - quantity
+  /inventory/adjust:
+    post:
+      tags:
+      - Inventory
+      summary: Signed stock correction (note required)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `inventory.adjust`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: *id004
+  /inventory/damage:
+    post:
+      tags:
+      - Inventory
+      summary: Record damaged stock
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `inventory.adjust`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: *id004
+  /inventory/transfer:
+    post:
+      tags:
+      - Inventory
+      summary: Transfer between locations
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `inventory.transfer`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id:
+                  type: integer
+                from:
+                  type: string
+                to:
+                  type: string
+                quantity:
+                  type: integer
+                note:
+                  type: string
+              required:
+              - product_id
+              - from
+              - to
+              - quantity
+  /suppliers:
+    get:
+      tags:
+      - Suppliers
+      summary: List suppliers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `suppliers.view`.
+    post:
+      tags:
+      - Suppliers
+      summary: Create supplier
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `suppliers.manage`.
+  /suppliers/{id}:
+    put:
+      tags:
+      - Suppliers
+      summary: Update supplier
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `suppliers.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    delete:
+      tags:
+      - Suppliers
+      summary: Deactivate supplier
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `suppliers.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /customers:
+    get:
+      tags:
+      - Customers
+      summary: List customers with order totals
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `customers.view`.
+      parameters:
+      - *id002
+      - *id003
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: ''
+  /customers/{id}:
+    get:
+      tags:
+      - Customers
+      summary: Customer profile, purchase history and tickets
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `customers.view`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /customers/{id}/notes:
+    put:
+      tags:
+      - Customers
+      summary: Update staff notes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `customers.view`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /support:
+    get:
+      tags:
+      - Support
+      summary: Support inbox
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `support.manage`.
+      parameters:
+      - *id002
+      - *id003
+      - name: status
+        in: query
+        schema:
+          type: string
+        description: ''
+  /support/{id}/reply:
+    post:
+      tags:
+      - Support
+      summary: Reply to / close a ticket
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `support.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /me:
+    get:
+      tags:
+      - Customer account
+      summary: My customer profile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+    put:
+      tags:
+      - Customer account
+      summary: Update my profile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+  /me/addresses:
+    get:
+      tags:
+      - Customer account
+      summary: My addresses
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+    post:
+      tags:
+      - Customer account
+      summary: Add address
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+  /me/addresses/{id}:
+    put:
+      tags:
+      - Customer account
+      summary: Update address
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    delete:
+      tags:
+      - Customer account
+      summary: Delete address
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /me/orders:
+    get:
+      tags:
+      - Customer account
+      summary: My order history
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+  /me/orders/{id}:
+    get:
+      tags:
+      - Customer account
+      summary: My order detail / tracking
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /me/wishlist:
+    get:
+      tags:
+      - Customer account
+      summary: My wish list
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+    post:
+      tags:
+      - Customer account
+      summary: Add to wish list
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+  /me/wishlist/{productId}:
+    delete:
+      tags:
+      - Customer account
+      summary: Remove from wish list
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /me/support:
+    get:
+      tags:
+      - Customer account
+      summary: My support tickets
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+    post:
+      tags:
+      - Customer account
+      summary: Open a support ticket
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: CUSTOMER role only.
+  /sales:
+    post:
+      tags:
+      - Sales
+      summary: Record an in-store sale
+      responses:
+        '201':
+          description: Order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Order'
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `sales.record`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ItemInput'
+                payment_method:
+                  type: string
+                  enum:
+                  - cash
+                  - card
+                customer_id:
+                  type: integer
+                customer_name:
+                  type: string
+                customer_phone:
+                  type: string
+                customer_email:
+                  type: string
+              required:
+              - items
+              - payment_method
+    get:
+      tags:
+      - Sales
+      summary: List sales
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `sales.view`.
+      parameters:
+      - *id002
+      - *id003
+      - name: channel
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: from
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: to
+        in: query
+        schema:
+          type: string
+        description: ''
+  /sales/daily:
+    get:
+      tags:
+      - Sales
+      summary: Daily sales vs target
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `sales.view`.
+      parameters:
+      - name: date
+        in: query
+        schema:
+          type: string
+        description: ''
+  /reports/dashboard:
+    get:
+      tags:
+      - Reports
+      summary: Dashboard KPIs, trends, low stock, best sellers
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Cost, profit and inventory value only with reports.financial. Requires permission `dashboard.view`.
+      parameters: &id005
+      - &id006
+        name: from
+        in: query
+        schema:
+          type: string
+        description: YYYY-MM-DD (store time zone)
+      - &id007
+        name: to
+        in: query
+        schema:
+          type: string
+        description: YYYY-MM-DD
+      - &id008
+        name: group
+        in: query
+        schema:
+          type: string
+        description: day|week|month|year
+  /reports/sales:
+    get:
+      tags:
+      - Reports
+      summary: Sales totals and time series
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `reports.view`.
+      parameters: *id005
+  /reports/best-sellers:
+    get:
+      tags:
+      - Reports
+      summary: Best-selling products
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `reports.view`.
+      parameters: *id005
+  /reports/categories:
+    get:
+      tags:
+      - Reports
+      summary: Sales by category
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `reports.view`.
+      parameters: *id005
+  /reports/financial:
+    get:
+      tags:
+      - Reports
+      summary: 'Profit & loss: revenue, COGS, gross profit, expenses, refunds, net'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `reports.financial`.
+      parameters: *id005
+  /reports/products:
+    get:
+      tags:
+      - Reports
+      summary: Product profitability
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `reports.financial`.
+      parameters: *id005
+  /reports/tax:
+    get:
+      tags:
+      - Reports
+      summary: Sales tax report
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `reports.financial`.
+      parameters: *id005
+  /reports/export:
+    get:
+      tags:
+      - Reports
+      summary: Export CSV or Excel
+      responses:
+        '200':
+          description: File download
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `reports.view (financial types need reports.financial)`.
+      parameters:
+      - *id006
+      - *id007
+      - *id008
+      - name: type
+        in: query
+        schema:
+          type: string
+        description: sales|orders|inventory|products|tax
+      - name: format
+        in: query
+        schema:
+          type: string
+        description: csv|xlsx
+  /expenses:
+    get:
+      tags:
+      - Expenses
+      summary: List expenses
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `expenses.manage or reports.financial`.
+      parameters: *id005
+    post:
+      tags:
+      - Expenses
+      summary: Record expense
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `expenses.manage`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                description:
+                  type: string
+                amount:
+                  type: number
+                incurred_on:
+                  type: string
+                  format: date
+              required:
+              - category
+              - amount
+  /expenses/{id}:
+    delete:
+      tags:
+      - Expenses
+      summary: Delete expense
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `expenses.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /audit-logs:
+    get:
+      tags:
+      - Admin
+      summary: Audit log
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `audit.view`.
+      parameters:
+      - *id002
+      - *id003
+      - name: action
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: user_id
+        in: query
+        schema:
+          type: integer
+        description: ''
+      - name: entity
+        in: query
+        schema:
+          type: string
+        description: ''
+  /users:
+    get:
+      tags:
+      - Admin
+      summary: List users
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `users.manage`.
+      parameters:
+      - *id002
+      - *id003
+      - name: q
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: role
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: active
+        in: query
+        schema:
+          type: boolean
+        description: ''
+      - name: sort
+        in: query
+        schema:
+          type: string
+        description: ''
+    post:
+      tags:
+      - Admin
+      summary: Create user
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `users.manage`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                first_name:
+                  type: string
+                last_name:
+                  type: string
+                phone:
+                  type: string
+                role:
+                  type: string
+                  enum:
+                  - ADMIN
+                  - MANAGER
+                  - CUSTOMER
+              required:
+              - email
+              - password
+              - first_name
+              - role
+  /users/{id}:
+    get:
+      tags:
+      - Admin
+      summary: Get user
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `users.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      tags:
+      - Admin
+      summary: Update user / assign role
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `users.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /users/{id}/status:
+    patch:
+      tags:
+      - Admin
+      summary: Activate or deactivate
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `users.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_active:
+                  type: boolean
+              required:
+              - is_active
+  /users/{id}/reset-password:
+    post:
+      tags:
+      - Admin
+      summary: Reset password (signs the user out everywhere)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `users.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                new_password:
+                  type: string
+              required:
+              - new_password
+  /roles:
+    get:
+      tags:
+      - Admin
+      summary: Roles with permissions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `roles.manage`.
+  /roles/permissions:
+    get:
+      tags:
+      - Admin
+      summary: All permission codes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `roles.manage`.
+  /roles/{id}/permissions:
+    put:
+      tags:
+      - Admin
+      summary: Set MANAGER permissions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Managers can never receive users.manage, roles.manage, settings.manage or audit.view. Requires permission `roles.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                permissions:
+                  type: array
+                  items:
+                    type: string
+              required:
+              - permissions
+  /settings/public:
+    get:
+      tags:
+      - Settings
+      summary: Public store settings and tax rate
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '404': *id001
+      security: []
+  /settings:
+    get:
+      tags:
+      - Settings
+      summary: All settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `settings.manage`.
+  /settings/{key}:
+    put:
+      tags:
+      - Settings
+      summary: Update a settings group
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Secrets (API keys) are rejected; they belong in environment variables. Requires permission `settings.manage`.
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - store
+          - shipping
+          - payments
+          - promotions
+          - app
+  /settings/tax-rates:
+    get:
+      tags:
+      - Settings
+      summary: List tax rates
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `settings.manage`.
+    post:
+      tags:
+      - Settings
+      summary: Create tax rate
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `settings.manage`.
+  /settings/tax-rates/{id}:
+    put:
+      tags:
+      - Settings
+      summary: Update tax rate
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      description: Requires permission `settings.manage`.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer

@@ -59,7 +59,7 @@ func (h *Handler) list(c *gin.Context) {
 	}
 	var total int64
 	h.DB.Raw("SELECT count(*) FROM customers c "+where, args...).Scan(&total)
-	var out []summary
+	out := []summary{}
 	err := h.DB.Raw(`SELECT c.*, COUNT(o.id) AS orders_count, COALESCE(SUM(o.grand_total) FILTER (WHERE o.payment_status IN ('paid','partially_refunded')),0) AS total_spent,
 	  MAX(o.placed_at) AS last_order_at FROM customers c LEFT JOIN orders o ON o.customer_id = c.id `+where+`
 	  GROUP BY c.id ORDER BY MAX(o.placed_at) DESC NULLS LAST, c.id DESC LIMIT ? OFFSET ?`, append(args, per, (page-1)*per)...).Scan(&out).Error
@@ -119,7 +119,7 @@ func (h *Handler) tickets(c *gin.Context) {
 	if s := c.Query("status"); s != "" {
 		q = q.Where("status = ?", s)
 	}
-	var out []models.SupportTicket
+	out := []models.SupportTicket{}
 	total, err := httpx.Paginate(q.Order("status = 'open' DESC, created_at DESC"), page, per, &out)
 	if err != nil {
 		httpx.Fail(c, err)
@@ -224,7 +224,7 @@ func (h *Handler) addresses(c *gin.Context) {
 		httpx.Fail(c, err)
 		return
 	}
-	var out []models.Address
+	out := []models.Address{}
 	h.DB.Where("customer_id = ?", cust.ID).Order("is_default DESC, id").Find(&out)
 	httpx.OK(c, out)
 }
@@ -324,7 +324,7 @@ func (h *Handler) myOrders(c *gin.Context) {
 		return
 	}
 	page, per := httpx.Page(c, 20, 100)
-	var out []models.Order
+	out := []models.Order{}
 	total, err := httpx.Paginate(h.DB.Model(&models.Order{}).Preload("Items").Where("customer_id = ?", cust.ID).Order("placed_at DESC"), page, per, &out)
 	if err != nil {
 		httpx.Fail(c, err)
@@ -362,7 +362,7 @@ func (h *Handler) wishlist(c *gin.Context) {
 		httpx.Fail(c, err)
 		return
 	}
-	var out []models.WishlistItem
+	out := []models.WishlistItem{}
 	h.DB.Preload("Product").Preload("Product.Images").Where("customer_id = ?", cust.ID).Order("created_at DESC").Find(&out)
 	for i := range out {
 		if out[i].Product != nil {
@@ -417,7 +417,7 @@ func (h *Handler) myTickets(c *gin.Context) {
 		httpx.Fail(c, err)
 		return
 	}
-	var out []models.SupportTicket
+	out := []models.SupportTicket{}
 	h.DB.Where("customer_id = ?", cust.ID).Order("created_at DESC").Find(&out)
 	httpx.OK(c, out)
 }

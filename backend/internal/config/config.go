@@ -43,7 +43,7 @@ func dur(k string, def time.Duration) time.Duration {
 }
 
 func list(k string) []string {
-	var out []string
+	out := []string{}
 	for _, s := range strings.Split(get(k, ""), ",") {
 		if s = strings.TrimSpace(s); s != "" {
 			out = append(out, s)

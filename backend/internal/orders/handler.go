@@ -137,7 +137,7 @@ func (h *Handler) list(c *gin.Context) {
 	if v := c.Query("to"); v != "" {
 		q = q.Where("placed_at < (?::date + 1)", v)
 	}
-	var out []models.Order
+	out := []models.Order{}
 	total, err := httpx.Paginate(q.Order(httpx.Sort(c, map[string]string{"placed_at": "placed_at", "total": "grand_total", "number": "order_number"}, "placed_at DESC")), page, per, &out)
 	if err != nil {
 		httpx.Fail(c, err)
@@ -284,7 +284,7 @@ func (h *Handler) payments(c *gin.Context) {
 	if v := c.Query("order_id"); v != "" {
 		q = q.Where("order_id = ?", v)
 	}
-	var out []models.Payment
+	out := []models.Payment{}
 	total, err := httpx.Paginate(q.Order("created_at DESC"), page, per, &out)
 	if err != nil {
 		httpx.Fail(c, err)

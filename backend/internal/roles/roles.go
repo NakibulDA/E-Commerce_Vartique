@@ -21,7 +21,7 @@ func (h *Handler) Register(rg *gin.RouterGroup) {
 }
 
 func (h *Handler) list(c *gin.Context) {
-	var out []models.Role
+	out := []models.Role{}
 	if err := h.DB.Preload("Permissions").Order("id").Find(&out).Error; err != nil {
 		httpx.Fail(c, err)
 		return
@@ -30,7 +30,7 @@ func (h *Handler) list(c *gin.Context) {
 }
 
 func (h *Handler) permissions(c *gin.Context) {
-	var out []models.Permission
+	out := []models.Permission{}
 	h.DB.Order("code").Find(&out)
 	httpx.OK(c, out)
 }

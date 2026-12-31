@@ -68,7 +68,7 @@ func (h *Handler) list(c *gin.Context) {
 	var total int64
 	h.DB.Raw("SELECT count(*) FROM ("+stockSQL+where+") x", args...).Scan(&total)
 	order := httpx.Sort(c, map[string]string{"quantity": "i.quantity", "name": "p.name", "sku": "p.sku"}, "p.name")
-	var rows []stockRow
+	rows := []stockRow{}
 	if err := h.DB.Raw(stockSQL+where+" ORDER BY "+order+" LIMIT ? OFFSET ?", append(args, per, (page-1)*per)...).Scan(&rows).Error; err != nil {
 		httpx.Fail(c, err)
 		return
@@ -82,7 +82,7 @@ func (h *Handler) list(c *gin.Context) {
 }
 
 func (h *Handler) lowStock(c *gin.Context) {
-	var rows []stockRow
+	rows := []stockRow{}
 	h.DB.Raw(stockSQL + " AND i.quantity <= p.low_stock_threshold ORDER BY i.quantity, p.name LIMIT 200").Scan(&rows)
 	httpx.OK(c, rows)
 }
@@ -102,7 +102,7 @@ func (h *Handler) transactions(c *gin.Context) {
 	if t := c.Query("to"); t != "" {
 		q = q.Where("created_at < (?::date + 1)", t)
 	}
-	var out []models.InventoryTransaction
+	out := []models.InventoryTransaction{}
 	total, err := httpx.Paginate(q.Order("created_at DESC, id DESC"), page, per, &out)
 	if err != nil {
 		httpx.Fail(c, err)
@@ -213,7 +213,7 @@ func (h *Handler) transfer(c *gin.Context) {
 }
 
 func (h *Handler) listSuppliers(c *gin.Context) {
-	var out []models.Supplier
+	out := []models.Supplier{}
 	q := h.DB.Order("name")
 	if c.Query("active") == "true" {
 		q = q.Where("is_active")

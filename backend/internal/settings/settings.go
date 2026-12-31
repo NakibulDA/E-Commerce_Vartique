@@ -79,7 +79,7 @@ func (h *Handler) public(c *gin.Context) {
 }
 
 func (h *Handler) all(c *gin.Context) {
-	var rows []models.StoreSetting
+	rows := []models.StoreSetting{}
 	h.DB.Order("key").Find(&rows)
 	out := gin.H{}
 	for _, r := range rows {
@@ -120,7 +120,7 @@ func (h *Handler) put(c *gin.Context) {
 }
 
 func (h *Handler) listTax(c *gin.Context) {
-	var out []models.TaxRate
+	out := []models.TaxRate{}
 	h.DB.Order("is_default DESC, name").Find(&out)
 	httpx.OK(c, out)
 }

@@ -95,7 +95,7 @@ func (h *Handler) series(from, to, group string, fin bool) []point {
 	if trunc == "" {
 		trunc = "day"
 	}
-	var out []point
+	out := []point{}
 	h.DB.Raw(`SELECT to_char(date_trunc('`+trunc+`', s.sold_at AT TIME ZONE '`+tz+`'), 'YYYY-MM-DD') AS period, COUNT(*) AS orders,
 	  COALESCE(SUM(subtotal),0) AS revenue, COALESCE(SUM(gross_profit),0) AS gross_profit
 	  FROM sales s WHERE `+saleDay+` BETWEEN ? AND ? GROUP BY 1 ORDER BY 1`, from, to).Scan(&out)
@@ -119,7 +119,7 @@ type seller struct {
 }
 
 func (h *Handler) sellers(from, to string, limit int, orderBy string) []seller {
-	var out []seller
+	out := []seller{}
 	h.DB.Raw(`SELECT oi.product_id, MAX(oi.name) AS name, MAX(oi.sku) AS sku, SUM(oi.quantity) AS units, SUM(oi.line_total) AS revenue,
 	  SUM(oi.unit_cost * oi.quantity) AS cost, SUM(oi.line_total - oi.unit_cost * oi.quantity) AS profit,
 	  CASE WHEN SUM(oi.line_total) > 0 THEN ROUND(SUM(oi.line_total - oi.unit_cost * oi.quantity) / SUM(oi.line_total) * 100, 2) ELSE 0 END AS margin
@@ -161,13 +161,13 @@ func (h *Handler) dashboard(c *gin.Context) {
 	  (SELECT count(*) FROM support_tickets WHERE status = 'open') AS open_tickets,
 	  (SELECT count(*) FROM orders WHERE status = 'ready') AS pending_pickup`).Scan(&counts)
 	out["counts"] = counts
-	var low []struct {
+	low := []struct {
 		ProductID int64  `json:"product_id"`
 		Name      string `json:"name"`
 		SKU       string `json:"sku"`
 		Quantity  int    `json:"quantity"`
 		Threshold int    `json:"threshold"`
-	}
+	}{}
 	h.DB.Raw(`SELECT p.id AS product_id, p.name, p.sku, i.quantity, p.low_stock_threshold AS threshold FROM inventory i JOIN products p ON p.id = i.product_id
 	  WHERE p.deleted_at IS NULL AND p.status='active' AND p.track_inventory AND i.quantity <= p.low_stock_threshold ORDER BY i.quantity, p.name LIMIT 10`).Scan(&low)
 	out["low_stock_items"] = low
@@ -217,7 +217,7 @@ type catRow struct {
 }
 
 func (h *Handler) categories(from, to string) []catRow {
-	var out []catRow
+	out := []catRow{}
 	h.DB.Raw(`SELECT pc.name AS category, SUM(oi.quantity) AS units, SUM(oi.line_total) AS revenue, SUM(oi.line_total - oi.unit_cost*oi.quantity) AS profit
 	  FROM order_items oi JOIN sales s ON s.order_id = oi.order_id JOIN products p ON p.id = oi.product_id JOIN product_categories pc ON pc.id = p.category_id
 	  WHERE `+saleDay+` BETWEEN ? AND ? GROUP BY pc.name ORDER BY revenue DESC`, from, to).Scan(&out)
@@ -238,10 +238,10 @@ func (h *Handler) byCategory(c *gin.Context) {
 func (h *Handler) financial(c *gin.Context) {
 	from, to := period(c)
 	t := h.totals(from, to, true)
-	var exp []struct {
+	exp := []struct {
 		Category string  `json:"category"`
 		Amount   float64 `json:"amount"`
-	}
+	}{}
 	h.DB.Raw(`SELECT category, SUM(amount) AS amount FROM expenses WHERE incurred_on BETWEEN ? AND ? GROUP BY category ORDER BY amount DESC`, from, to).Scan(&exp)
 	var expTotal float64
 	for _, e := range exp {
@@ -273,7 +273,7 @@ func (h *Handler) taxRows(from, to, group string) []taxRow {
 	if trunc == "" {
 		trunc = "month"
 	}
-	var out []taxRow
+	out := []taxRow{}
 	h.DB.Raw(`SELECT to_char(date_trunc('`+trunc+`', s.sold_at AT TIME ZONE '`+tz+`'), 'YYYY-MM-DD') AS period, SUM(s.subtotal) AS taxable, SUM(s.tax_total) AS tax,
 	  COUNT(*) AS orders, CASE WHEN SUM(s.subtotal) > 0 THEN ROUND(SUM(s.tax_total)/SUM(s.subtotal), 4) ELSE 0 END AS avg_rate,
 	  COALESCE(SUM(s.tax_total) FILTER (WHERE s.channel='in_store'),0) AS in_store, COALESCE(SUM(s.tax_total) FILTER (WHERE s.channel='online'),0) AS online_tax
@@ -400,7 +400,7 @@ func (h *Handler) export(c *gin.Context) {
 
 func (h *Handler) expenses(c *gin.Context) {
 	from, to := period(c)
-	var out []models.Expense
+	out := []models.Expense{}
 	h.DB.Where("incurred_on BETWEEN ? AND ?", from, to).Order("incurred_on DESC, id DESC").Find(&out)
 	httpx.OK(c, out)
 }
@@ -450,7 +450,7 @@ func (h *Handler) auditLogs(c *gin.Context) {
 	if v := c.Query("entity"); v != "" {
 		q = q.Where("entity = ?", v)
 	}
-	var out []models.AuditLog
+	out := []models.AuditLog{}
 	total, err := httpx.Paginate(q.Order("created_at DESC, id DESC"), page, per, &out)
 	if err != nil {
 		httpx.Fail(c, err)

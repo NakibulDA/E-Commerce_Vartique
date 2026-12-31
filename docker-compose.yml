@@ -1,0 +1,52 @@
+# Local / single-server deployment: PostgreSQL + Go API + React (nginx).
+#   cp .env.example .env   # then edit secrets
+#   docker compose up -d --build
+#   docker compose run --rm api seed -seeds /app/seeds          # load the product catalogue (once)
+#   docker compose run --rm -e DEMO_PASSWORD=... api seed-demo -seeds /app/seeds   # optional demo accounts (non-production)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vartique}
+      POSTGRES_USER: ${POSTGRES_USER:-vartique}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+      additional_contexts:
+        seeds: ./database/seeds
+    image: vartique-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-vartique}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-vartique}?sslmode=disable
+      TRUSTED_PROXIES: 172.16.0.0/12,10.0.0.0/8
+    volumes:
+      - uploads:/app/uploads
+    expose:
+      - "8080"
+
+  web:
+    build: ./frontend
+    image: vartique-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8000}:80"
+
+volumes:
+  pgdata:
+  uploads:

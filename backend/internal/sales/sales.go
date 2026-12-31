@@ -65,7 +65,7 @@ func (h *Handler) list(c *gin.Context) {
 	if v := c.Query("to"); v != "" {
 		q = q.Where("sold_at < (?::date + 1)", v)
 	}
-	var out []models.Sale
+	out := []models.Sale{}
 	total, err := httpx.Paginate(q.Order("sold_at DESC"), page, per, &out)
 	if err != nil {
 		httpx.Fail(c, err)
