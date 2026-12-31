@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.local
+backend/bin/
+backend/tmp/
+coverage/
+.DS_Store
+go.work
+go.work.sum
